@@ -1,2 +1,23 @@
-09_??????/rl_training/seed_43/metrics_history.csv
-09_??????/rl_training/seed_44/metrics_history.csv
+# Large generated training outputs
+**/metrics_history.csv
+**/events.out.tfevents.*
+**/rl_training/**/ppo_topology_model.zip
+**/rl_training/**/vecnormalize.pkl
+
+# Runtime and cache files
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.temp
+*.bak
+
+# Local environment folders
+.venv/
+venv/
+env/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
