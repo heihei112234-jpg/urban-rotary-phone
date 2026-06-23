@@ -1,0 +1,59 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('RL candidate profile fallback, not watertight B-Rep'),'2;1');
+FILE_NAME('final_design.step','',('rl_topology_ppo_v1_3'),(''),'fallback','python','');
+FILE_SCHEMA(('CONFIG_CONTROL_DESIGN'));
+ENDSEC;
+DATA;
+/* cadquery/freecad 未安装，无法在本机生成真正 B-Rep STEP。 */
+/* 请 ANSYS 队友优先导入 final_design.stl，或安装 cadquery 后重跑脚本生成实体 STEP。 */
+/* profile_point_001: z_mm=0.00000000, radius_mm=2.60328946 */
+/* profile_point_002: z_mm=0.31914894, radius_mm=2.60160836 */
+/* profile_point_003: z_mm=0.63829787, radius_mm=2.59664817 */
+/* profile_point_004: z_mm=0.95744681, radius_mm=2.58865292 */
+/* profile_point_005: z_mm=1.27659574, radius_mm=2.57801221 */
+/* profile_point_006: z_mm=1.59574468, radius_mm=2.56523667 */
+/* profile_point_007: z_mm=1.91489362, radius_mm=2.55092605 */
+/* profile_point_008: z_mm=2.23404255, radius_mm=2.53573214 */
+/* profile_point_009: z_mm=2.55319149, radius_mm=2.52031892 */
+/* profile_point_010: z_mm=2.87234043, radius_mm=2.50532284 */
+/* profile_point_011: z_mm=3.19148936, radius_mm=2.49131573 */
+/* profile_point_012: z_mm=3.51063830, radius_mm=2.47877304 */
+/* profile_point_013: z_mm=3.82978723, radius_mm=2.46804927 */
+/* profile_point_014: z_mm=4.14893617, radius_mm=2.45936241 */
+/* profile_point_015: z_mm=4.46808511, radius_mm=2.45278810 */
+/* profile_point_016: z_mm=4.78723404, radius_mm=2.44826399 */
+/* profile_point_017: z_mm=5.10638298, radius_mm=2.44560357 */
+/* profile_point_018: z_mm=5.42553191, radius_mm=2.44451850 */
+/* profile_point_019: z_mm=5.74468085, radius_mm=2.44464762 */
+/* profile_point_020: z_mm=6.06382979, radius_mm=2.44559045 */
+/* profile_point_021: z_mm=6.38297872, radius_mm=2.44694261 */
+/* profile_point_022: z_mm=6.70212766, radius_mm=2.44833059 */
+/* profile_point_023: z_mm=7.02127660, radius_mm=2.44944325 */
+/* profile_point_024: z_mm=7.34042553, radius_mm=2.45005769 */
+/* profile_point_025: z_mm=7.65957447, radius_mm=2.45005769 */
+/* profile_point_026: z_mm=7.97872340, radius_mm=2.44944325 */
+/* profile_point_027: z_mm=8.29787234, radius_mm=2.44833059 */
+/* profile_point_028: z_mm=8.61702128, radius_mm=2.44694261 */
+/* profile_point_029: z_mm=8.93617021, radius_mm=2.44559045 */
+/* profile_point_030: z_mm=9.25531915, radius_mm=2.44464762 */
+/* profile_point_031: z_mm=9.57446809, radius_mm=2.44451850 */
+/* profile_point_032: z_mm=9.89361702, radius_mm=2.44560357 */
+/* profile_point_033: z_mm=10.21276596, radius_mm=2.44826399 */
+/* profile_point_034: z_mm=10.53191489, radius_mm=2.45278810 */
+/* profile_point_035: z_mm=10.85106383, radius_mm=2.45936241 */
+/* profile_point_036: z_mm=11.17021277, radius_mm=2.46804927 */
+/* profile_point_037: z_mm=11.48936170, radius_mm=2.47877304 */
+/* profile_point_038: z_mm=11.80851064, radius_mm=2.49131573 */
+/* profile_point_039: z_mm=12.12765957, radius_mm=2.50532284 */
+/* profile_point_040: z_mm=12.44680851, radius_mm=2.52031892 */
+/* profile_point_041: z_mm=12.76595745, radius_mm=2.53573214 */
+/* profile_point_042: z_mm=13.08510638, radius_mm=2.55092605 */
+/* profile_point_043: z_mm=13.40425532, radius_mm=2.56523667 */
+/* profile_point_044: z_mm=13.72340426, radius_mm=2.57801221 */
+/* profile_point_045: z_mm=14.04255319, radius_mm=2.58865292 */
+/* profile_point_046: z_mm=14.36170213, radius_mm=2.59664817 */
+/* profile_point_047: z_mm=14.68085106, radius_mm=2.60160836 */
+/* profile_point_048: z_mm=15.00000000, radius_mm=2.60328946 */
+ENDSEC;
+END-ISO-10303-21;

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+<defs>
+<linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffb36b"/><stop offset="42%" stop-color="#e85d2a"/><stop offset="58%" stop-color="#d9481c"/><stop offset="100%" stop-color="#7b1e12"/></linearGradient>
+<filter id="softShadow" x="-10%" y="-20%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.18"/></filter>
+</defs>
+<rect width="100%" height="100%" fill="#fbfbfd"/>
+<text x="70" y="48" font-family="Arial, Microsoft YaHei, sans-serif" font-size="28" font-weight="700" fill="#1f2937">Final pure-Fourier anchor silhouette + central near-line zoom</text>
+<text x="70" y="78" font-family="Arial, Microsoft YaHei, sans-serif" font-size="16" fill="#4b5563">order 22 · floor 0.00355 mm · min radius 0.003555770 mm · V=99.605 V · Tmax=2944.78 ℃</text>
+<rect x="60.0" y="80.0" width="1280.0" height="460.0" rx="18" fill="#ffffff" stroke="#d1d5db"/>
+<text x="80.0" y="105.0" font-family="Arial, Microsoft YaHei, sans-serif" font-size="18" font-weight="700" fill="#111827">Full axisymmetric silhouette, z=0–15 mm</text>
+<line x1="80.000" y1="310.000" x2="1320.000" y2="310.000" stroke="#374151" stroke-width="1" stroke-dasharray="6 6" opacity="0.55"/>
+<line x1="80.000" y1="489.400" x2="80.000" y2="501.100" stroke="#6b7280"/>
+<text x="80.000" y="524.500" text-anchor="middle" font-family="Arial" font-size="13" fill="#6b7280">0</text>
+<line x1="286.667" y1="489.400" x2="286.667" y2="501.100" stroke="#6b7280"/>
+<text x="286.667" y="524.500" text-anchor="middle" font-family="Arial" font-size="13" fill="#6b7280">2.5</text>
+<line x1="493.333" y1="489.400" x2="493.333" y2="501.100" stroke="#6b7280"/>
+<text x="493.333" y="524.500" text-anchor="middle" font-family="Arial" font-size="13" fill="#6b7280">5</text>
+<line x1="700.000" y1="489.400" x2="700.000" y2="501.100" stroke="#6b7280"/>
+<text x="700.000" y="524.500" text-anchor="middle" font-family="Arial" font-size="13" fill="#6b7280">7.5</text>
+<line x1="906.667" y1="489.400" x2="906.667" y2="501.100" stroke="#6b7280"/>
+<text x="906.667" y="524.500" text-anchor="middle" font-family="Arial" font-size="13" fill="#6b7280">10</text>
+<line x1="1113.333" y1="489.400" x2="1113.333" y2="501.100" stroke="#6b7280"/>
+<text x="1113.333" y="524.500" text-anchor="middle" font-family="Arial" font-size="13" fill="#6b7280">12.5</text>
+<line x1="1320.000" y1="489.400" x2="1320.000" y2="501.100" stroke="#6b7280"/>
+<text x="1320.000" y="524.500" text-anchor="middle" font-family="Arial" font-size="13" fill="#6b7280">15</text>
+<text x="700.000" y="559.600" text-anchor="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="14" fill="#4b5563">z position (mm)</text>
+<path d="M 80.000,211.513 106.383,208.311 132.766,199.105 159.149,185.109 185.532,168.517 211.915,152.680 238.298,141.572 264.681,138.400 291.064,144.424 317.447,158.913 343.830,179.865 370.213,204.664 396.596,230.537 422.979,254.971 449.362,275.937 475.745,291.935 502.128,302.282 528.511,307.557 554.894,309.452 581.277,309.833 607.660,309.844 634.043,309.845 660.426,309.854 686.809,309.858 713.191,309.858 739.574,309.854 765.957,309.845 792.340,309.844 818.723,309.833 845.106,309.452 871.489,307.557 897.872,302.282 924.255,291.935 950.638,275.937 977.021,254.971 1003.404,230.537 1029.787,204.664 1056.170,179.865 1082.553,158.913 1108.936,144.424 1135.319,138.400 1161.702,141.572 1188.085,152.680 1214.468,168.517 1240.851,185.109 1267.234,199.105 1293.617,208.311 1320.000,211.513 L 1320.000,408.487 1293.617,411.689 1267.234,420.895 1240.851,434.891 1214.468,451.483 1188.085,467.320 1161.702,478.428 1135.319,481.600 1108.936,475.576 1082.553,461.087 1056.170,440.135 1029.787,415.336 1003.404,389.463 977.021,365.029 950.638,344.063 924.255,328.065 897.872,317.718 871.489,312.443 845.106,310.548 818.723,310.167 792.340,310.156 765.957,310.155 739.574,310.146 713.191,310.142 686.809,310.142 660.426,310.146 634.043,310.155 607.660,310.156 581.277,310.167 554.894,310.548 528.511,312.443 502.128,317.718 475.745,328.065 449.362,344.063 422.979,365.029 396.596,389.463 370.213,415.336 343.830,440.135 317.447,461.087 291.064,475.576 264.681,481.600 238.298,478.428 211.915,467.320 185.532,451.483 159.149,434.891 132.766,420.895 106.383,411.689 80.000,408.487 Z" fill="url(#bodyGrad)" stroke="#7c2d12" stroke-width="2.2" filter="url(#softShadow)"/>
+<polyline points="80.000,211.513 106.383,208.311 132.766,199.105 159.149,185.109 185.532,168.517 211.915,152.680 238.298,141.572 264.681,138.400 291.064,144.424 317.447,158.913 343.830,179.865 370.213,204.664 396.596,230.537 422.979,254.971 449.362,275.937 475.745,291.935 502.128,302.282 528.511,307.557 554.894,309.452 581.277,309.833 607.660,309.844 634.043,309.845 660.426,309.854 686.809,309.858 713.191,309.858 739.574,309.854 765.957,309.845 792.340,309.844 818.723,309.833 845.106,309.452 871.489,307.557 897.872,302.282 924.255,291.935 950.638,275.937 977.021,254.971 1003.404,230.537 1029.787,204.664 1056.170,179.865 1082.553,158.913 1108.936,144.424 1135.319,138.400 1161.702,141.572 1188.085,152.680 1214.468,168.517 1240.851,185.109 1267.234,199.105 1293.617,208.311 1320.000,211.513" fill="none" stroke="#111827" stroke-width="1.2" opacity="0.85"/>
+<polyline points="80.000,408.487 106.383,411.689 132.766,420.895 159.149,434.891 185.532,451.483 211.915,467.320 238.298,478.428 264.681,481.600 291.064,475.576 317.447,461.087 343.830,440.135 370.213,415.336 396.596,389.463 422.979,365.029 449.362,344.063 475.745,328.065 502.128,317.718 528.511,312.443 554.894,310.548 581.277,310.167 607.660,310.156 634.043,310.155 660.426,310.146 686.809,310.142 713.191,310.142 739.574,310.146 765.957,310.155 792.340,310.156 818.723,310.167 845.106,310.548 871.489,312.443 897.872,317.718 924.255,328.065 950.638,344.063 977.021,365.029 1003.404,389.463 1029.787,415.336 1056.170,440.135 1082.553,461.087 1108.936,475.576 1135.319,481.600 1161.702,478.428 1188.085,467.320 1214.468,451.483 1240.851,434.891 1267.234,420.895 1293.617,411.689 1320.000,408.487" fill="none" stroke="#111827" stroke-width="1.2" opacity="0.85"/>
+<rect x="581.277" y="298.000" width="237.447" height="24" fill="#38bdf8" opacity="0.26" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="700.000" y="288.000" text-anchor="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="14" fill="#0369a1">central near-floor / near-line zone</text>
+<circle cx="264.681" cy="138.400" r="4" fill="#111827"/>
+<text x="284.681" y="128.400" text-anchor="start" font-family="Arial" font-size="13" fill="#111827">peak r=4.298 mm</text>
+<circle cx="1135.319" cy="138.400" r="4" fill="#111827"/>
+<text x="1115.319" y="128.400" text-anchor="end" font-family="Arial" font-size="13" fill="#111827">peak r=4.298 mm</text>
+<rect x="100.0" y="530.0" width="1200.0" height="325.0" rx="18" fill="#ffffff" stroke="#d1d5db"/>
+<text x="120.0" y="560.0" font-family="Arial, Microsoft YaHei, sans-serif" font-size="18" font-weight="700" fill="#111827">Local magnification of the central near-straight segment</text>
+<text x="120.0" y="582.0" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" fill="#6b7280">z = 5.8–9.2 mm, radius axis heavily magnified; true min radius = 0.003555770039 mm</text>
+<rect x="120.0" y="585.0" width="1160.0" height="225.0" fill="#f8fafc" stroke="#9ca3af"/>
+<line x1="188.235" y1="585.000" x2="188.235" y2="810.000" stroke="#e5e7eb"/>
+<text x="188.235" y="830.000" text-anchor="middle" font-family="Arial" font-size="12" fill="#6b7280">6</text>
+<line x1="358.824" y1="585.000" x2="358.824" y2="810.000" stroke="#e5e7eb"/>
+<text x="358.824" y="830.000" text-anchor="middle" font-family="Arial" font-size="12" fill="#6b7280">6.5</text>
+<line x1="529.412" y1="585.000" x2="529.412" y2="810.000" stroke="#e5e7eb"/>
+<text x="529.412" y="830.000" text-anchor="middle" font-family="Arial" font-size="12" fill="#6b7280">7</text>
+<line x1="700.000" y1="585.000" x2="700.000" y2="810.000" stroke="#e5e7eb"/>
+<text x="700.000" y="830.000" text-anchor="middle" font-family="Arial" font-size="12" fill="#6b7280">7.5</text>
+<line x1="870.588" y1="585.000" x2="870.588" y2="810.000" stroke="#e5e7eb"/>
+<text x="870.588" y="830.000" text-anchor="middle" font-family="Arial" font-size="12" fill="#6b7280">8</text>
+<line x1="1041.176" y1="585.000" x2="1041.176" y2="810.000" stroke="#e5e7eb"/>
+<text x="1041.176" y="830.000" text-anchor="middle" font-family="Arial" font-size="12" fill="#6b7280">8.5</text>
+<line x1="1211.765" y1="585.000" x2="1211.765" y2="810.000" stroke="#e5e7eb"/>
+<text x="1211.765" y="830.000" text-anchor="middle" font-family="Arial" font-size="12" fill="#6b7280">9</text>
+<line x1="120.000" y1="781.735" x2="1280.000" y2="781.735" stroke="#e5e7eb"/>
+<text x="110.000" y="785.735" text-anchor="end" font-family="Arial" font-size="12" fill="#6b7280">0.00355</text>
+<line x1="120.000" y1="755.491" x2="1280.000" y2="755.491" stroke="#e5e7eb"/>
+<text x="110.000" y="759.491" text-anchor="end" font-family="Arial" font-size="12" fill="#6b7280">0.00365</text>
+<line x1="120.000" y1="716.126" x2="1280.000" y2="716.126" stroke="#e5e7eb"/>
+<text x="110.000" y="720.126" text-anchor="end" font-family="Arial" font-size="12" fill="#6b7280">0.00380</text>
+<line x1="120.000" y1="663.640" x2="1280.000" y2="663.640" stroke="#e5e7eb"/>
+<text x="110.000" y="667.640" text-anchor="end" font-family="Arial" font-size="12" fill="#6b7280">0.00400</text>
+<line x1="120.000" y1="611.153" x2="1280.000" y2="611.153" stroke="#e5e7eb"/>
+<text x="110.000" y="615.153" text-anchor="end" font-family="Arial" font-size="12" fill="#6b7280">0.00420</text>
+<polyline points="210.013,614.779 318.899,687.080 427.785,692.062 536.671,752.802 645.557,780.221 754.443,780.221 863.329,752.802 972.215,692.062 1081.101,687.080 1189.987,614.779" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="645.557" cy="780.221" r="5" fill="#1d4ed8" stroke="white" stroke-width="2"/>
+<circle cx="754.443" cy="780.221" r="5" fill="#1d4ed8" stroke="white" stroke-width="2"/>
+<text x="700.000" y="762.221" text-anchor="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">flat minimum plateau: 0.003555770039 mm</text>
+<text x="700.000" y="855.000" text-anchor="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="14" fill="#4b5563">z position (mm)</text>
+<text transform="translate(50.000,697.500) rotate(-90)" text-anchor="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="14" fill="#4b5563">radius (mm), magnified</text>
+<text x="70" y="870" font-family="Arial, Microsoft YaHei, sans-serif" font-size="13" fill="#6b7280">Source: codex coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_global_best_radii.csv · Generated final.svg</text>
+</svg>

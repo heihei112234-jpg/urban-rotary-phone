@@ -1,0 +1,1387 @@
+{
+  "note": "Copy this file to firstorder_batch_results.json after running FirstOrder on each candidate directory, then fill firstorder_metrics for reranking/calibration.",
+  "candidate_interface": "Each candidate directory contains final_design.stl/final_design.step/final_radii.csv and a copied FirstOrderLifeProxy.py, so it can be run as an isolated FirstOrder working directory without touching the workspace root.",
+  "rerank_priority": [
+    "hard constraints: V<=100V, max_temperature_c<3000C, life_ratio>=0.30, volume unchanged",
+    "0-3um radiation and lifecycle average 0-3um radiation",
+    "area usefulness / visibility and temperature uniformity",
+    "TG_max, J_max, evaporation peak and power-balance diagnostics"
+  ],
+  "residual_strategy": {
+    "firstorder_sample_count": 0,
+    "strategy": "candidate_pool_rerank_only",
+    "model_policy": "Do not train a residual model; use FirstOrder batch results only for candidate reranking.",
+    "thresholds": {
+      "rank_only_below": 20,
+      "simple_model_range": [
+        20,
+        80
+      ],
+      "mlp_or_xgboost_like_min_samples": 100
+    },
+    "firstorder_role": "intermediate high-fidelity filter and calibration source, not final full degradation truth",
+    "final_validation_required": "Best candidates must still be confirmed by later full multiphysics/degradation simulation."
+  },
+  "candidate_results": [
+    {
+      "rank": 0,
+      "candidate_id": 0,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_000",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 1,
+      "candidate_id": 1,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_001",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 2,
+      "candidate_id": 2,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_002",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 3,
+      "candidate_id": 3,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_003",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 4,
+      "candidate_id": 4,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_004",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 5,
+      "candidate_id": 5,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_005",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 6,
+      "candidate_id": 6,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_006",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 7,
+      "candidate_id": 7,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_007",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 8,
+      "candidate_id": 8,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_008",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 9,
+      "candidate_id": 80,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_009",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 10,
+      "candidate_id": 81,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_010",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 11,
+      "candidate_id": 9,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_011",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 12,
+      "candidate_id": 10,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_012",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 13,
+      "candidate_id": 22,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_013",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 14,
+      "candidate_id": 11,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_014",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 15,
+      "candidate_id": 13,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_015",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 16,
+      "candidate_id": 26,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_016",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 17,
+      "candidate_id": 16,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_017",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 18,
+      "candidate_id": 15,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_018",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 19,
+      "candidate_id": 12,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_019",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 20,
+      "candidate_id": 14,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_020",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 21,
+      "candidate_id": 36,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_021",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 22,
+      "candidate_id": 23,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_022",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 23,
+      "candidate_id": 29,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_023",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 24,
+      "candidate_id": 37,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_024",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 25,
+      "candidate_id": 31,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_025",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 26,
+      "candidate_id": 45,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_026",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 27,
+      "candidate_id": 18,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_027",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 28,
+      "candidate_id": 38,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_028",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 29,
+      "candidate_id": 17,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_029",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 30,
+      "candidate_id": 20,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_030",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 31,
+      "candidate_id": 21,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_031",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 32,
+      "candidate_id": 49,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_032",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 33,
+      "candidate_id": 24,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_033",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 34,
+      "candidate_id": 19,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_034",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 35,
+      "candidate_id": 53,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_035",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 36,
+      "candidate_id": 25,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_036",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 37,
+      "candidate_id": 43,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_037",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 38,
+      "candidate_id": 27,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_038",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 39,
+      "candidate_id": 32,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_039",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 40,
+      "candidate_id": 54,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_040",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 41,
+      "candidate_id": 57,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_041",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 42,
+      "candidate_id": 34,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_042",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 43,
+      "candidate_id": 33,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_043",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 44,
+      "candidate_id": 28,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_044",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 45,
+      "candidate_id": 35,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_045",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 46,
+      "candidate_id": 30,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_046",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 47,
+      "candidate_id": 59,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_047",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 48,
+      "candidate_id": 39,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_048",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 49,
+      "candidate_id": 44,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_049",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 50,
+      "candidate_id": 47,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_050",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 51,
+      "candidate_id": 40,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_051",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 52,
+      "candidate_id": 41,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_052",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 53,
+      "candidate_id": 42,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_053",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 54,
+      "candidate_id": 61,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_054",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 55,
+      "candidate_id": 46,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_055",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 56,
+      "candidate_id": 67,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_056",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 57,
+      "candidate_id": 52,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_057",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 58,
+      "candidate_id": 51,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_058",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 59,
+      "candidate_id": 69,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_059",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 60,
+      "candidate_id": 48,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_060",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 61,
+      "candidate_id": 50,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_061",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 62,
+      "candidate_id": 58,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_062",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 63,
+      "candidate_id": 71,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_063",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 64,
+      "candidate_id": 56,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_064",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 65,
+      "candidate_id": 55,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_065",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 66,
+      "candidate_id": 60,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_066",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 67,
+      "candidate_id": 63,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_067",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 68,
+      "candidate_id": 64,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_068",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 69,
+      "candidate_id": 65,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_069",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 70,
+      "candidate_id": 70,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_070",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 71,
+      "candidate_id": 66,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_071",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 72,
+      "candidate_id": 62,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_072",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 73,
+      "candidate_id": 75,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_073",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 74,
+      "candidate_id": 68,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_074",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 75,
+      "candidate_id": 72,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_075",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 76,
+      "candidate_id": 73,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_076",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 77,
+      "candidate_id": 74,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_077",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 78,
+      "candidate_id": 76,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_078",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    },
+    {
+      "rank": 79,
+      "candidate_id": 77,
+      "candidate_dir": "codex coding\\outputs_v1_8\\candidate_pool\\candidate_079",
+      "firstorder_metrics": {
+        "max_temperature_c": null,
+        "net_radiation_0_3um_w": null,
+        "lifecycle_avg_0_3um_radiation_w": null,
+        "life_ratio": null,
+        "life_h": null,
+        "surface_temp_sigma_c": null,
+        "tg_max_k_m": null,
+        "j_max_a_m2": null,
+        "area_usefulness_ratio": null,
+        "notes": "Fill after FirstOrder/ANSYS run; do not treat FirstOrder as final full degradation truth."
+      }
+    }
+  ]
+}

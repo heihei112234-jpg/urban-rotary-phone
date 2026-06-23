@@ -1,0 +1,1263 @@
+# 深度技术交接文档：ANSYS [`RDSF`](FirstOrderLifeProxy.py:2444) 辐射边界物理可信性调试
+
+## 1. 项目全景与终极目标
+
+### 1.1 项目定位
+
+核心程序为 [`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py)。它不是完整蒸发退化仿真，而是面向强化学习/快速筛选的一阶寿命代理求解器：
+
+- 输入：内置几何或外部 SDF，其中当前默认几何为 [`SAMPLE_GEOMETRY="solid_cylinder"`](FirstOrderLifeProxy.py:76)。
+- 几何链路：SDF 或解析表面 → STL → Gmsh 体网格 → MAPDL 网格导入。
+- 物理链路：钨材料温度相关热-电耦合 → 侧壁视角因子辐射 → 温度场后处理 → 60 层分层蒸发寿命代理。
+- 目标用途：用单次初始电热求解提取寿命排序所需的代理参数，而不是跑完整生命周期退化。
+
+历史技术方案来自 [`技术方案总结.md`](技术方案总结.md:1)：项目理论基础是一阶解析寿命预测法，即用初始状态稳态/准稳态温度场估计蒸发退缩速率和寿命排序。核心工程要求见 [`技术方案总结.md`](技术方案总结.md:15)：网格与辐射功能必须支持多尺寸圆柱、圆环、肋片、空腔等构型，不能仅用简单圆柱对无限环境的直接辐射近似替代复杂表面对表面辐射。
+
+### 1.2 终极技术标准
+
+最终要达成的标准不是“MAPDL 不崩溃”，而是以下四项同时成立：
+
+1. **几何-网格可信**：体网格导入后 MAPDL 实际单元数必须与几何侧记录一致，不能因劣质单元删除形成多孔圆柱、内部孔洞或伪边界面。
+2. **辐射边界可信**：复杂几何必须保留视角因子/自遮挡/互辐射能力，当前禁止把正式路径退回 [`SURF152禁用分支`](FirstOrderLifeProxy.py:3036)。
+3. **温度场物理可信**：简单对称实心圆柱在均匀端面电压下，最高温不应长期被错误网格或边界条件固定在底端边缘；合理趋势应接近轴向中部偏热。
+4. **寿命代理可信**：寿命计算应来自侧壁分层温度与局部特征尺度，而不是用全局最高温或错误端部热点直接代表全表面蒸发。
+
+### 1.2.1 新增硬性几何/边界约束（用户最新确认）
+
+后续所有代码修改必须严格满足以下条件，不允许为了让最高温回到中部而违反这些条件：
+
+1. **两端电极固定**：器件两端外接电极是直径 5 mm 的圆盘，电极半径为 2.5 mm。
+2. **端面几何不锁死**：器件顶/底端面本身不强制为完整直径 5 mm 圆面；后续空腔、肋片、凹坑等构型的端部形状可以变化，只要两端仍能与直径 5 mm 电极圆盘形成接触区域，不能完全脱离该电极圆盘即可。
+3. **长度固定**：器件轴向长度固定为 15 mm，不允许通过改变总高度来优化温度或寿命。
+4. **顶底不辐射**：顶面和底面不考虑向外辐射，正式 RDSF/Radiosity 求解面只能选侧壁外表面。
+5. **顶底不蒸发**：蒸发/寿命代理只考虑侧壁；顶底端面不参与蒸发、退缩或失效控制层计算。
+6. **两端热学严格绝热**：分界点之前用户选择了严格“两端无任何热学作用”口径。当前 [`IMPLICIT_ELECTRODE_THERMAL_COUPLING`](FirstOrderLifeProxy.py:157)、[`IMPLICIT_ELECTRODE_COMMON_TEMPERATURE`](FirstOrderLifeProxy.py:159) 和 [`IMPLICIT_ELECTRODE_CONDUCTIVE_HEAT_SINK`](FirstOrderLifeProxy.py:161) 均为关闭状态；两端只施加 [`VOLT`](FirstOrderLifeProxy.py:4018) 电压边界，不施加端面 [`TEMP`](FirstOrderLifeProxy.py:155) 耦合、固定温度、一维导热热阻、端面辐射或端面蒸发。
+7. **最高温问题处理原则**：若最高温仍出现在端部，必须从侧壁 RDSF 面选择、网格质量、电热耦合收敛、温度场有效性和鲁棒热点诊断入手，禁止通过给顶底端面增加辐射或蒸发来“修正”热点位置，也禁止把端面几何错误限死成完整 5 mm 圆面。
+
+### 1.3 当前全局状态一句话
+
+截至本交接限定的分界点之前，[`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py) 已进入可运行的严格两端绝热代理版本：默认 [`FIXED_VOLTAGE`](FirstOrderLifeProxy.py:62) 为 0.61 V，保留 [`RADIATION_MODE`](FirstOrderLifeProxy.py:189) 的 Radiosity/RDSF 路径，并通过用户实测完成了一次 0.61 V 代理运行。该次结果显示全局最高温约 2982.531 ℃、侧壁最高温约 2933.921 ℃，均低于 3000 ℃硬上限；电功率与侧壁自由辐射诊断功率不闭合比例约 0.44%，可作为当前边界口径内的可信准稳态结果。唯一未完全闭合的问题是 [`_extract_steady_platform_history()`](FirstOrderLifeProxy.py:3698) 仍无法拿到有效 hold 段温度历史，但已经通过 [`reference_temps`](FirstOrderLifeProxy.py:3698) 过滤避免把 [`nodal_solution`](FirstOrderLifeProxy.py:3834) 的错误列误判成真实温度平台。
+
+---
+
+## 2. 上下文整合记录
+
+### 2.1 历史对话核心逻辑
+
+历史任务从“为强化学习构造快速寿命代理”逐步收敛为“先把 MAPDL 电热 + 高级辐射边界做可信”。关键逻辑如下：
+
+- [`技术方案总结.md`](技术方案总结.md:252) 明确采用双层解耦架构：重计算由 MAPDL 负责初始场，轻计算由 Python 负责寿命代理。
+- [`技术方案总结.md`](技术方案总结.md:681) 要求支持实心圆柱、空心圆柱、肋片圆柱、凹坑圆柱和外部 SDF。
+- [`技术方案总结.md`](技术方案总结.md:735) 明确保留 Radiosity 的原因：肋片、空腔、凹坑等复杂几何需要互辐射和自遮挡。
+- 早期曾有三类辐射思路：无辐射诊断、简单对环境辐射、完整视角因子辐射；本轮最终确认正式路径只能继续使用 [`RADIATION_MODE="radiosity"`](FirstOrderLifeProxy.py:134)。
+- 用户最新明确纠正：“不用 SURF152；后续肋片需要 radiosity；彻底放弃 SURF152 辐射方式”。因此后续 AI 不允许把稳定性问题通过退回 [`SURF152禁用检查`](FirstOrderLifeProxy.py:3036) 解决。
+
+### 2.2 本轮会话前已形成的重要技术事实
+
+#### 2.2.1 寿命分层模型
+
+- 分层数已固定为 [`STRATIFIED_FAILURE_N_LAYERS=60`](FirstOrderLifeProxy.py:69)，原因是 15 mm 圆柱只用 15 层会把局部表面温度峰值过度摊平。
+- 分层提取函数是 [`_extract_stratified_surface_layers_v2()`](FirstOrderLifeProxy.py:1971)。
+- 该函数按 z 向层提取侧壁三角面、面积、半径、局部厚度，并在空层时插值，关键逻辑在 [`n_layers=max(10,int(STRATIFIED_FAILURE_N_LAYERS))`](FirstOrderLifeProxy.py:2039) 和 [`np.interp`](FirstOrderLifeProxy.py:2073)。
+- 寿命判据转向“局部厚度/局部特征尺度缩减 20%”，而不是旧版全局半径或全局最高温。
+
+#### 2.2.2 热点诊断
+
+- 曾出现最高温节点在底端侧壁，例如旧日志出现 node=536、r≈2.4982 mm、z/H≈0.0091。
+- 用户指出对称圆柱最高温按理应在 z 轴中部附近，这推动了后续排查：部分电极、劣质网格、面积污染、RDSF 面污染。
+- 目前 [`solve_step()`](FirstOrderLifeProxy.py:2910) 在后处理中输出全局最高温位置，位置日志在 [`全局最高温位置输出`](FirstOrderLifeProxy.py:3301)。
+
+#### 2.2.3 规则圆柱网格路径
+
+为排除 SDF/Marching Cubes 粗表面导致的劣质单元和伪热点，内置实心圆柱不再走低分辨率 SDF 表面，而是走规则解析圆柱 STL：
+
+- 解析圆柱表面函数为 [`_create_regular_cylinder_surface_mesh()`](FirstOrderLifeProxy.py:954)。
+- 在 [`sdf_to_ansys_mesh()`](FirstOrderLifeProxy.py:1156) 中检测内置实心圆柱，条件是 [`is_builtin_solid_cylinder_mesh`](FirstOrderLifeProxy.py:1192)。
+- 当前规则圆柱设置为 [`n_theta=32`](FirstOrderLifeProxy.py:1199)、[`n_z=9`](FirstOrderLifeProxy.py:1200)，目标是约 576 个侧壁辐射三角面，避免 1344 面时 MAPDL 在求解阶段直接退出。
+- Gmsh 仍保留 STL → Volume → tetra10 链路，二阶直边单元设置为 [`Mesh.ElementOrder=2`](FirstOrderLifeProxy.py:1246) 与 [`Mesh.SecondOrderLinear=1`](FirstOrderLifeProxy.py:1247)。
+- 体网格算法优先使用 Delaunay，配置在 [`Mesh.Algorithm3D=1`](FirstOrderLifeProxy.py:1256)。
+
+已验证的规则圆柱结果：
+
+- 约 2012 节点、985 个 tetra10 单元。
+- [`import_elem_diff`](FirstOrderLifeProxy.py:3034) 为 0。
+- 侧面积比解析圆柱约 0.9984，已接近解析值。
+- RDSF 设备面约 576，重复节点为 0，零面积面为 0，设备/环境混合节点为 0。
+
+#### 2.2.4 RDSF 面节点修复
+
+二阶四面体外表面不能只选三角角点，必须包含中点节点：
+
+- 边界面提取函数为 [`_extract_boundary_faces_from_tetra_cells()`](FirstOrderLifeProxy.py:1009)。
+- 对 tetra10，完整面节点定义见 [`face_defs`](FirstOrderLifeProxy.py:1018)，每个面包含 3 个角点 + 3 个中点。
+- [`apply_radiosity_surface()`](FirstOrderLifeProxy.py:2354) 现在用 [`radiating_solve_node_ids`](FirstOrderLifeProxy.py:2411) 作为 RDSF 施加节点集合，并与 MAPDL 实际外表面节点取交集，见 [`CMSEL,R,RDSF_MAPDL_EXT_NODESET`](FirstOrderLifeProxy.py:2430)。
+- 实际施加命令是 [`SF,ALL,RDSF,emis,1`](FirstOrderLifeProxy.py:2444)，并通过 [`SFLIST,ALL,RDSF`](FirstOrderLifeProxy.py:2486) 做面记录诊断。
+
+### 2.3 本轮最新代码改动：保留 Radiosity 并切到两阶段瞬态求解
+
+分界点之前，本轮对 [`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py) 的有效修改已经从“只通过语法检查”推进到“可跑出当前边界内可信结果”：
+
+1. 默认辐射模式保持为 [`RADIATION_MODE="radiosity"`](FirstOrderLifeProxy.py:189)，后续不能因求解困难回退到简单直接辐射。
+2. 侧壁辐射仍通过 [`SF,ALL,RDSF`](FirstOrderLifeProxy.py:2987) 施加，并用 [`SFLIST,ALL,RDSF`](FirstOrderLifeProxy.py:3030) 做面记录诊断。
+3. Radiosity 求解配置使用 [`RADOPT`](FirstOrderLifeProxy.py:4256)、[`VFOPT,HEMI`](FirstOrderLifeProxy.py:4258) 和 [`SPCTEMP`](FirstOrderLifeProxy.py:4263)；[`SPCNODE`](FirstOrderLifeProxy.py:4267) 保持禁用。
+4. 求解控制采用“爬升 + 恒压保持”两阶段：[`RDSF_TRANS_RAMP_TIME_S`](FirstOrderLifeProxy.py:124) 为 10 s，随后 [`RDSF_TRANS_HOLD_TIME_S`](FirstOrderLifeProxy.py:125) 为 60 s。
+5. 为避免后处理读取全部子步卡顿，爬升段仍使用 [`mapdl.outres("ALL","LAST")`](FirstOrderLifeProxy.py:4290)；为尝试读取 hold 段平台，保持段额外写出 [`OUTRES,NSOL,ALL`](FirstOrderLifeProxy.py:4391)。
+6. 当前用户实测的 0.61 V 结果已写入 [`first_order_life_proxy.txt`](first_order_life_proxy.txt:1)、[`temperature_distribution.csv`](temperature_distribution.csv:1) 和 [`temperature_statistics.txt`](temperature_statistics.txt:1)。
+
+### 2.4 当前关键配置快照
+
+- 几何：[`SAMPLE_GEOMETRY="solid_cylinder"`](FirstOrderLifeProxy.py:76)。
+- 电压：[`FIXED_VOLTAGE`](FirstOrderLifeProxy.py:62) 当前为 0.61 V。
+- 网格阶次：[`MESH_ELEMENT_ORDER="tetra10"`](FirstOrderLifeProxy.py:91)。
+- 规则圆柱表面：[`REGULAR_CYLINDER_SURFACE_N_THETA`](FirstOrderLifeProxy.py:146) 为 32、[`REGULAR_CYLINDER_SURFACE_N_Z`](FirstOrderLifeProxy.py:147) 为 9，对应当前输出中 576 个侧壁 RDSF/寿命三角面。
+- 显式黑体外包络：[`RADIOSITY_EXPLICIT_BLACKBODY_ENCLOSURE`](FirstOrderLifeProxy.py:112) 当前为启用，参数为 [`RADIOSITY_ENCLOSURE_FACTOR`](FirstOrderLifeProxy.py:113) 等于 3.0、[`RADIOSITY_ENCLOSURE_ELEMENT_DIVISIONS`](FirstOrderLifeProxy.py:115) 等于 4；它只作为远场吸收面，不改变顶/底不辐射硬约束。
+- hemicube 分辨率：[`RADIOSITY_SPACE_NODE_FACTOR`](FirstOrderLifeProxy.py:120) 为 30，原因是更高 HEMI 在 576 个 RDSF 面下成本过高。
+- 正式辐射路径：[`SF,ALL,RDSF`](FirstOrderLifeProxy.py:2987) + 显式黑体外包络 + [`SPCTEMP`](FirstOrderLifeProxy.py:4263) 兜底。
+- 端部热边界：[`IMPLICIT_ELECTRODE_THERMAL_COUPLING`](FirstOrderLifeProxy.py:157)、[`IMPLICIT_ELECTRODE_COMMON_TEMPERATURE`](FirstOrderLifeProxy.py:159)、[`IMPLICIT_ELECTRODE_CONDUCTIVE_HEAT_SINK`](FirstOrderLifeProxy.py:161) 均为关闭，两端热学上按严格绝热处理。
+
+---
+
+## 3. 报错排查记录：避坑指南
+
+### 3.1 已证明不应继续作为正式解法的方案
+
+#### 3.1.1 退回 SURF152
+
+状态：已明确禁止。
+
+原因：SURF152 只能表达单面向环境的直接 T⁴ 辐射，不能表达肋片间互视、空腔多次反射、自遮挡。它或许能让简单圆柱更容易收敛，但会破坏项目核心目标。当前代码用 [`SURF152禁用检查`](FirstOrderLifeProxy.py:3036) 防止误用。
+
+下一个 AI 禁令：不要因为 MAPDL 求解不收敛就重新启用 SURF152；这与用户需求直接冲突。
+
+#### 3.1.2 SURF252/SFE 路径
+
+状态：当前不推荐重走。
+
+历史表现：曾尝试使用 SURF252 或元素面级 SFE 承载 RDSF，但 MAPDL 侧没有稳定保存可核验的面级 RDSF 记录，无法通过列表诊断确认真实进入视角因子 enclosure。当前注释仍记录该结论，见 [`SURF252/SFE历史失败记录`](FirstOrderLifeProxy.py:2392)。
+
+下一个 AI 注意：如果要研究面级承载，必须先查 MAPDL 文档确认 SOLID227 外表面和当前版本对 RDSF 的兼容语法；不要盲试旧写法。
+
+#### 3.1.3 只用角点节点施加 RDSF
+
+状态：已证明会导致设备侧面没有正确进入视角因子 enclosure。
+
+原因：当前体单元为二阶 tetra10，外表面负载需要完整面节点集合。只选三角角点会导致 MAPDL 只识别少量环境面或形成不完整 RDSF 面。当前修复为使用 [`tetra10完整面节点`](FirstOrderLifeProxy.py:1018) 和 [`radiating_solve_node_ids`](FirstOrderLifeProxy.py:2411)。
+
+#### 3.1.4 SPCNODE
+
+状态：禁用。
+
+历史表现：多次触发 MAPDL 内部 node 0 small pivot，即使尝试给参考节点加温度/电压约束也不稳定。当前策略是在 [`apply_radiosity_surface()`](FirstOrderLifeProxy.py:2354) 中明确禁用 SPCNODE，日志在 [`SPCNODE disabled`](FirstOrderLifeProxy.py:2387)，环境温度通过 [`SPCTEMP`](FirstOrderLifeProxy.py:3098) 给出。
+
+#### 3.1.5 显式黑体外包络
+
+状态：当前启用轻量黑体外包络，但不能让它改变顶/底端面不辐射的硬约束。
+
+演化过程：
+
+- 初版显式外包络尝试过壳单元方案，相关历史在 [`SHELL131历史失败记录`](FirstOrderLifeProxy.py:2542)。
+- 壳方案出现约束被删除、section 编号问题、node 0 small pivot 等风险。
+- 后续改为 [`SOLID70`](FirstOrderLifeProxy.py:2545) 固定温薄壁。
+- 又修复了环境节点编号重叠：进入外包络函数后先 [`mapdl.allsel()`](FirstOrderLifeProxy.py:2558)，再读取 MAPDL 最大节点/单元号，并与几何记录取 max，见 [`next_node`](FirstOrderLifeProxy.py:2563) 与 [`next_elem`](FirstOrderLifeProxy.py:2564)。
+- 修复了黑体盒内表面法向，避免面背向器件导致视角因子全零，关键逻辑见 [`add_hex_panel法向修正`](FirstOrderLifeProxy.py:2607)。
+- 当前 [`RADIOSITY_EXPLICIT_BLACKBODY_ENCLOSURE`](FirstOrderLifeProxy.py:112) 为启用，采用较轻量的 [`RADIOSITY_ENCLOSURE_FACTOR`](FirstOrderLifeProxy.py:113) 和 [`RADIOSITY_ENCLOSURE_ELEMENT_DIVISIONS`](FirstOrderLifeProxy.py:115) 设置，用于给侧壁 RDSF 面提供固定温吸收环境；顶/底端面仍不作为器件辐射面。
+
+下一个 AI 注意：显式黑体外包络是当前 0.61 V 可运行结果的一部分；不要随意关闭或加密外包络。如果要改，必须单变量对比功率闭合、zero-row 和求解耗时。
+
+### 3.2 已遇到的具体错误与结论
+
+#### 3.2.1 劣质网格导致 MAPDL 拒绝元素或形成伪边界
+
+表现：体单元导入后 MAPDL 实际单元数少于几何记录，RDSF 节点集合包含 MAPDL 中不存在或已删除单元的表面，导致 view-factor 或温度场异常。
+
+已修复：
+
+- 增加四面体方向修复和近零体积过滤，函数为 [`_orient_and_filter_tetra_cells()`](FirstOrderLifeProxy.py:1050)。
+- 对内置圆柱放宽质量限制，避免过度删除单元造成多孔几何，设置见 [`max_angle_limit=178.0`](FirstOrderLifeProxy.py:1119) 与 [`edge_ratio_limit=250.0`](FirstOrderLifeProxy.py:1120)。
+- 内置圆柱改为规则解析 STL，避免低分辨率 SDF/Marching Cubes 表面诱发 sliver。
+
+#### 3.2.2 侧面积异常放大
+
+表现：旧路径中侧壁三角面积 A_tri/A_cyl 曾达到 4.17、2.01、1.36 等非物理值，导致自由辐射功率被显著放大。
+
+已修复：
+
+- 辐射面改为从真实边界三角提取。
+- 内置圆柱改为规则解析表面后，侧面积比接近 0.9984。
+- [`evaluate_surface_metrics()`](FirstOrderLifeProxy.py:2215) 中仍保留面积、辐射功率和解析圆柱 Stefan-Boltzmann 对比。
+
+#### 3.2.3 环境节点覆盖设备节点
+
+表现：显式外包络版本曾出现 mixed_device_env_nodes=1，可疑面包含 node=2012，而该编号恰好是器件最大节点号。
+
+已修复：
+
+- 在 [`_create_explicit_blackbody_enclosure()`](FirstOrderLifeProxy.py:2524) 中先全选再取最大节点号，见 [`mapdl.allsel()`](FirstOrderLifeProxy.py:2558)。
+- 新环境节点从 [`next_node`](FirstOrderLifeProxy.py:2563) 开始，保证大于 MAPDL 当前最大节点号和几何记录最大节点号。
+
+#### 3.2.4 SHPP 命令放错求解器阶段
+
+表现：曾把 SHPP 关闭放在求解阶段，MAPDL 报该命令不是 SOLUTION 命令。
+
+已修复：
+
+- 现在 [`SHPP,OFF`](FirstOrderLifeProxy.py:2540) 放在外包络函数的 PREP7 阶段，仅用于显式黑体薄壁的形状警告抑制。
+
+#### 3.2.5 MAPDL 求解卡住或非收敛
+
+关键历史表现：
+
+- 显式黑体外包络启用后，虽然 RDSF 面更完整，但成本显著上升，曾在求解阶段长时间卡住。
+- 关闭显式外包络、使用 open-enclosure 后，最新旧日志显示 MAPDL 在负载步子步处非收敛退出，典型信息为“Solution not converged at time 6.8125E-02, load step 1 substep 8”。
+- 在这之后曾错误地把默认改为 SURF152，已被用户纠正并撤销。
+
+当前结论：
+
+- 不切换辐射物理；仍使用 [`SF,ALL,RDSF`](FirstOrderLifeProxy.py:2987)。
+- 把视角因子求解路径从旧的重型单段配置改为瞬态“爬升 + 保持”路径，入口见 [`mapdl.antype("TRANS")`](FirstOrderLifeProxy.py:4249)。
+- 旧高成本配置在 [`mapdl.solve()`](FirstOrderLifeProxy.py:4409) 后长时间无输出，因此当前保持 [`RADIOSITY_SPACE_NODE_FACTOR`](FirstOrderLifeProxy.py:120) 为 30、[`RADIOSITY_RADOPT_MAX_ITER`](FirstOrderLifeProxy.py:123) 为 20、[`RDSF_TRANS_RAMP_TIME_S`](FirstOrderLifeProxy.py:124) 为 10 s、[`RDSF_TRANS_HOLD_TIME_S`](FirstOrderLifeProxy.py:125) 为 60 s。
+- 用户已完成当前 0.61 V 运行验证：全局最高温 2982.531 ℃，侧壁最高温 2933.921 ℃，功率不闭合比例约 0.44%，未超过 3000 ℃硬上限。
+
+### 3.3 当前认为正确的配置
+
+以下配置当前不要轻易改动，除非用户提供新的完整日志证明它们是根因：
+
+- 两端电极固定为直径 5 mm 圆盘，器件端面本身不强制为完整 5 mm 圆面；器件长度固定 15 mm；顶底端面不参与 RDSF 辐射和蒸发寿命计算，只允许侧壁参与。
+- 当前电极热边界采用严格“两端无任何热学作用”主模型：端面只作为 [`VOLT`](FirstOrderLifeProxy.py:4018) / [`VOLT`](FirstOrderLifeProxy.py:4032) 电接触边界，不做 [`TEMP`](FirstOrderLifeProxy.py:155) 耦合、不设固定温度、不接一维导热热阻，也不向顶/底端面施加辐射或蒸发。
+- 使用 [`MESH_ELEMENT_ORDER="tetra10"`](FirstOrderLifeProxy.py:91) 和 SOLID227 热-电耦合。
+- Gmsh 直接生成二阶直边单元，见 [`Mesh.ElementOrder=2`](FirstOrderLifeProxy.py:1246) 与 [`Mesh.SecondOrderLinear=1`](FirstOrderLifeProxy.py:1247)。
+- 内置圆柱使用规则解析 STL，而不是 SDF/Marching Cubes 降面路径，见 [`is_builtin_solid_cylinder_mesh`](FirstOrderLifeProxy.py:1192)。
+- 端面电压只施加在直径 5 mm 电极圆盘内的接触节点；若后续端面构型不是完整圆面，不能把端面强行扩展/限死为 5 mm 圆面。
+- 辐射面使用 [`radiating_solve_node_ids`](FirstOrderLifeProxy.py:2411)，并与 MAPDL 外表面节点取交集。
+- 环境温度通过 [`SPCTEMP`](FirstOrderLifeProxy.py:3098) 提供；SPCNODE 禁用。
+- RDSF 面诊断通过 [`SFLIST,ALL,RDSF`](FirstOrderLifeProxy.py:2486) 核验。
+- 只输出最终结果，避免全部子步结果导致后处理卡顿，见 [`OUTRES,ALL,LAST`](FirstOrderLifeProxy.py:3131)。
+- Radiosity 路径跳过 MAPDL 电流密度后处理，避免历史卡点；当前代码在 [`Radiosity路径跳过J后处理`](FirstOrderLifeProxy.py:3377) 处处理。
+
+### 3.4 当前仍存在的风险
+
+1. [`_extract_steady_platform_history()`](FirstOrderLifeProxy.py:3698) 仍没有读到有效 hold 段温度历史；当前不能用时间序列证明平台，只能依据最终功率闭合判断准稳态。
+2. [`nodal_solution`](FirstOrderLifeProxy.py:3834) 在历史读取中可能返回非温度列或异常列；当前已用 [`reference_temps`](FirstOrderLifeProxy.py:3698) 做过滤，宁可返回 [`history_unavailable`](FirstOrderLifeProxy.py:3623)，也不能把伪数据误判为 [`not_steady`](FirstOrderLifeProxy.py:3680)。
+3. 当前 RDSF 仍是节点级面重建路径，不是真正显式列出每个元素面的 face-based 施加方式；复杂几何若继续出现 zero-row，需要研究面级承载。
+4. [`RADIOSITY_SPACE_NODE_FACTOR`](FirstOrderLifeProxy.py:120) 为 30 是为避免长时间无输出的保守默认；若 view-factor 质量不足，再单变量上调到 40/60/80。
+5. 当前两端严格绝热是用户指定口径；若后续论文或实物解释需要计入电极带热，必须明确切回隐式电极热耦合/导热热阻模型，不能混用两种边界口径。
+
+### 3.5 严格两端绝热边界报告表述（最新同步）
+
+当前推荐在报告中这样表述端部热边界：
+
+> 电极不作为优化几何显式建模。在当前严格绝热端部假设下，两端电极仅用于施加电势边界，器件端面不指定温度、不耦合为等温面、不连接等效导热热阻，也不参与对外辐射和蒸发退缩。器件热量主要由内部焦耳热产生，并通过侧壁 Radiosity/RDSF 辐射与环境交换；顶/底端面在热学上作为绝热边界处理。该口径用于评估“左右边界无导热、无辐射”条件下的一阶寿命代理。
+
+实现口径：
+
+- 在 [`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py) 中保留端面电压边界：底端 [`mapdl.d("ALL","VOLT",0.0)`](FirstOrderLifeProxy.py:4018)，顶端 [`mapdl.d("ALL","VOLT",voltage)`](FirstOrderLifeProxy.py:4032)。
+- 当前 [`IMPLICIT_ELECTRODE_THERMAL_COUPLING`](FirstOrderLifeProxy.py:157) 为关闭，因此不再通过 [`CP,NEXT,TEMP,ALL`](FirstOrderLifeProxy.py:4119) 将每端接触区耦合为浮动等温面。
+- 当前 [`IMPLICIT_ELECTRODE_CONDUCTIVE_HEAT_SINK`](FirstOrderLifeProxy.py:161) 为关闭，因此不建立等效 [`LINK33`](FirstOrderLifeProxy.py:4064) 导热热阻；输出中的电极导热功率为 0 W。
+- 当前稳态能量闭合按“电功率 ≈ 侧壁辐射损失”理解；本轮 0.61 V 结果中 [`P_electrode_cond`](first_order_life_proxy.txt:115) 为 0，功率不闭合比例约 0.44%。
+- 若后续要恢复“无接触热阻电极”等温面或远端热锚导热模型，必须显式打开相应开关并重新说明边界，不应把严格绝热结果与电极导热结果混合比较。
+
+---
+
+## 4. 当前代码的断点状态
+
+### 4.1 当前程序理论运行路径
+
+在默认配置下，程序将走以下路径：
+
+1. [`main()`](FirstOrderLifeProxy.py:5235) 构建几何和网格。
+2. [`sdf_to_ansys_mesh()`](FirstOrderLifeProxy.py:1392) 对内置圆柱使用规则解析 STL，并保持 tetra10 体网格链路。
+3. [`solve_step()`](FirstOrderLifeProxy.py:3917) 导入网格、写入材料表、施加底端和顶端电压边界。
+4. 端部只作为电接触区：底端 [`mapdl.d("ALL","VOLT",0.0)`](FirstOrderLifeProxy.py:4018)，顶端 [`mapdl.d("ALL","VOLT",voltage)`](FirstOrderLifeProxy.py:4032)；端部热学耦合和导热热阻均关闭。
+5. [`RADIATION_MODE`](FirstOrderLifeProxy.py:189) 为 radiosity，触发 [`apply_radiosity_surface()`](FirstOrderLifeProxy.py:2889)。
+6. [`apply_radiosity_surface()`](FirstOrderLifeProxy.py:2889) 选择侧壁外表面节点，并施加 [`SF,ALL,RDSF`](FirstOrderLifeProxy.py:2987)。
+7. 当前启用 [`RADIOSITY_EXPLICIT_BLACKBODY_ENCLOSURE`](FirstOrderLifeProxy.py:112)，由 [`_create_explicit_blackbody_enclosure()`](FirstOrderLifeProxy.py:3068) 创建固定温黑体吸收外包络；顶/底端面仍不作为器件辐射面。
+8. [`solve_step()`](FirstOrderLifeProxy.py:3917) 进入 SOLU 后使用瞬态路径，并配置 [`RADOPT`](FirstOrderLifeProxy.py:4256)、[`VFOPT,HEMI`](FirstOrderLifeProxy.py:4258)、[`SPCTEMP`](FirstOrderLifeProxy.py:4263)。
+9. RDSF 求解采用爬升段和保持段；保持段写出 [`OUTRES,NSOL,ALL`](FirstOrderLifeProxy.py:4391) 以尝试读取末段温度历史。
+10. 后处理读取最终温度、重构节点电压场电功率、计算侧壁分层温度和一阶寿命代理。
+11. 输出文件为 [`first_order_life_proxy.txt`](first_order_life_proxy.txt:1)、[`temperature_distribution.csv`](temperature_distribution.csv:1)、[`temperature_statistics.txt`](temperature_statistics.txt:1)。
+
+### 4.2 当前最新实测状态
+
+用户已完成分界点之前这一版 [`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py) 的 0.61 V 运行，结论如下：
+
+- 网格输出：2012 节点、985 单元、576 个侧壁 RDSF 求解三角面，见 [`first_order_life_proxy.txt`](first_order_life_proxy.txt:8)。
+- 严格端部热边界已生效：隐式电极等温耦合为 0，隐式电极导热热阻为 0，电极导热功率为 0 W，见 [`first_order_life_proxy.txt`](first_order_life_proxy.txt:22)。
+- 全局最高温为 2982.531062 ℃，侧壁最高温为 2933.920929 ℃，均为 [`within_limit`](first_order_life_proxy.txt:42)，即没有超过 3000 ℃硬上限。
+- 侧壁温差仅约 0.0795 ℃，侧壁温度近均匀，见 [`first_order_life_proxy.txt`](first_order_life_proxy.txt:47)。
+- 稳态能量闭合通过：[`P_elec`](first_order_life_proxy.txt:110) 为 470.023359 W，[`P_rad_free_diag`](first_order_life_proxy.txt:112) 为 467.965175 W，不闭合比例约 0.004379。
+- 寿命代理当前边界内部可信标志为 1，见 [`first_order_life_proxy.txt`](first_order_life_proxy.txt:121)。
+- 当前唯一保留问题：稳态平台时间历史仍为 [`history_unavailable`](first_order_life_proxy.txt:89)，因此不能用时间序列独立证明平台，只能依据最终功率闭合判断准稳态。
+
+### 4.3 下一步应立刻观察的日志点
+
+如果继续在 [`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py) 内做验证，应优先查看以下日志和输出：
+
+- 端部热边界是否仍保持严格绝热：[`IMPLICIT_ELECTRODE_THERMAL_COUPLING`](FirstOrderLifeProxy.py:157) 和 [`IMPLICIT_ELECTRODE_CONDUCTIVE_HEAT_SINK`](FirstOrderLifeProxy.py:161) 不能被误打开。
+- RDSF 面摘要：[`SFLIST,ALL,RDSF`](FirstOrderLifeProxy.py:3030) 是否仍无 zero-row、零面积面和设备/环境混合节点。
+- 视角因子输出：[`zero_row_warnings`](first_order_life_proxy.txt:105) 是否仍为 0，未恢复的 radiosity diverging 是否仍为 0。
+- 稳态能量闭合：[`P_elec`](first_order_life_proxy.txt:110)、[`P_rad_free_diag`](first_order_life_proxy.txt:112)、[`power_imbalance`](first_order_life_proxy.txt:118) 是否维持在阈值内。
+- 稳态平台历史：[`_extract_steady_platform_history()`](FirstOrderLifeProxy.py:3698) 是否能读到真实温度列；若读不到，应保持 [`history_unavailable`](FirstOrderLifeProxy.py:3623)，不要误报 [`not_steady`](FirstOrderLifeProxy.py:3680)。
+- 温度硬上限：[`temperature_statistics.txt`](temperature_statistics.txt:20) 的全局和侧壁状态是否仍为 [`within_limit`](temperature_statistics.txt:20)。
+
+### 4.4 当前最需要处理的逻辑块
+
+优先级从高到低：
+
+1. [`_extract_steady_platform_history()`](FirstOrderLifeProxy.py:3698)：继续改善真实 hold 段温度历史读取，但不能牺牲错误列过滤。
+2. [`_select_temperature_vector()`](FirstOrderLifeProxy.py:3754)：保持用最终温度参考过滤 [`nodal_solution`](FirstOrderLifeProxy.py:3834) 非温度列，防止再次出现天文量级斜率。
+3. [`diagnose_steady_power_balance()`](FirstOrderLifeProxy.py:2787)：在历史不可用时，仍以功率闭合作为准稳态可信度主依据。
+4. [`evaluate_surface_metrics()`](FirstOrderLifeProxy.py:2633)：持续检查面积、辐射功率和侧壁分层温度，避免端面点或伪边界污染寿命代理。
+5. 面级 RDSF 研究：复杂几何若再次出现视角因子问题，再研究 SOLID227 外表面 face-based RDSF，不要回退到 SURF152。
+
+---
+
+## 5. 接力执行清单：下一步计划
+
+### 任务 1：保留当前严格绝热代理口径
+
+目的：保持本交接范围内的 [`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py) 结果可复现。
+
+要求：
+
+- 不启用 SURF152。
+- 不让顶/底端面参与辐射或蒸发。
+- 不打开 [`IMPLICIT_ELECTRODE_THERMAL_COUPLING`](FirstOrderLifeProxy.py:157) 或 [`IMPLICIT_ELECTRODE_CONDUCTIVE_HEAT_SINK`](FirstOrderLifeProxy.py:161)，除非明确要切换到另一套电极带热假设。
+- 若重复运行，应优先核对 [`first_order_life_proxy.txt`](first_order_life_proxy.txt:1)、[`temperature_distribution.csv`](temperature_distribution.csv:1)、[`temperature_statistics.txt`](temperature_statistics.txt:1) 是否仍给出相近温度和功率闭合。
+
+### 任务 2：如果继续修稳态历史诊断
+
+只围绕历史读取做小改动：
+
+1. 保持 [`OUTRES,NSOL,ALL`](FirstOrderLifeProxy.py:4391) 的 hold 段输出尝试。
+2. 优先改进 [`_extract_steady_platform_history()`](FirstOrderLifeProxy.py:3698) 对 PyMAPDL 结果集的读取，不要改求解物理。
+3. 保留 [`reference_temps`](FirstOrderLifeProxy.py:3698) 过滤逻辑，防止 [`nodal_solution`](FirstOrderLifeProxy.py:3834) 返回错误列时产生虚假斜率。
+4. 若历史仍不可用，状态应保持 [`history_unavailable`](FirstOrderLifeProxy.py:3623)，并继续用功率闭合判断准稳态。
+
+### 任务 3：如果重复运行后温度或功率异常
+
+按单变量顺序处理，不允许回退 SURF152：
+
+1. 先检查端部边界是否被误改：[`IMPLICIT_ELECTRODE_THERMAL_COUPLING`](FirstOrderLifeProxy.py:157) 与 [`IMPLICIT_ELECTRODE_CONDUCTIVE_HEAT_SINK`](FirstOrderLifeProxy.py:161) 应仍为 False。
+2. 检查 RDSF 面集合是否仍为侧壁面，入口为 [`apply_radiosity_surface()`](FirstOrderLifeProxy.py:2889)。
+3. 检查显式黑体外包络是否仍只作为环境吸收面，入口为 [`_create_explicit_blackbody_enclosure()`](FirstOrderLifeProxy.py:3068)。
+4. 检查功率闭合和温度硬上限，优先看 [`temperature_statistics.txt`](temperature_statistics.txt:12) 和 [`first_order_life_proxy.txt`](first_order_life_proxy.txt:109)。
+5. 每轮只改一个因素，避免同时改网格、辐射、时间步和边界导致无法归因。
+
+### 任务 4：后续真正物理升级方向
+
+当前节点级 RDSF 是可核验路径，但复杂几何最终更理想的是面级承载：
+
+1. 查 MAPDL 文档确认 SOLID227 外表面是否支持 face-based RDSF。
+2. 若支持，生成 APDL 片段对每个边界面显式施加面级辐射，再用列表命令核验。
+3. 若 PyMAPDL 封装不稳定，直接写 MAPDL 输入命令，不依赖高级 API。
+4. 若 MAPDL 原生面级承载不可行，可保留当前 RDSF 求解做温度基线，同时在 Python 侧开发离线 view-factor/遮挡修正。
+
+### 任务 5：建议下一轮代码清理
+
+低风险清理项：
+
+- 把输出文件中的端部热边界说明继续保留，避免后来误以为当前结果包含电极导热。
+- 对 [`_extract_steady_platform_history()`](FirstOrderLifeProxy.py:3698) 增加更明确的失败原因输出，例如失败结果集编号、失败读取方法、被拒绝的候选列数量。
+- 对 [`first_order_life_proxy.txt`](first_order_life_proxy.txt:88) 的稳态平台段增加 [`invalid_temperature_column_count`](FirstOrderLifeProxy.py:3710) 输出，便于复查错误列过滤是否生效。
+- 在文档或结果文件中继续明确：[`P_rad_free_diag`](first_order_life_proxy.txt:112) 是自由空间侧壁辐射后处理诊断，不等同于 MAPDL radiosity 腔体净热流。
+
+---
+
+## 6. 防重复犯错总表
+
+| 问题 | 已试方案 | 结论 | 下次动作 |
+|---|---|---|---|
+| 求解不收敛 | 退回 SURF152 | 用户明确禁止 | 保持 [`RADIATION_MODE="radiosity"`](FirstOrderLifeProxy.py:134) |
+| 复杂几何互辐射 | 直接环境辐射 | 物理不满足肋片/空腔需求 | 继续使用 [`SF,ALL,RDSF`](FirstOrderLifeProxy.py:2444) |
+| RDSF 不完整 | 只选角点节点 | 对 tetra10 不完整 | 使用 [`tetra10完整面节点`](FirstOrderLifeProxy.py:1018) |
+| 网格伪热点 | SDF/MC 粗圆柱 | 产生 sliver 与多孔边界 | 使用 [`规则圆柱STL`](FirstOrderLifeProxy.py:1192) |
+| 面积放大 | 未过滤伪边界 | 辐射功率虚高 | 检查 [`evaluate_surface_metrics()`](FirstOrderLifeProxy.py:2215) |
+| 环境节点混入设备 | 当前选择集取最大节点 | 发生编号覆盖 | 使用 [`next_node=max(...) + 1`](FirstOrderLifeProxy.py:2563) |
+| 外盒 shape warning | 在 SOLU 中改 SHPP | 命令阶段错误 | 仅在 PREP7 用 [`SHPP,OFF`](FirstOrderLifeProxy.py:2540) |
+| SPCNODE | 参考节点法 | node 0 small pivot | 禁用，使用 [`SPCTEMP`](FirstOrderLifeProxy.py:3098) |
+| 后处理卡顿 | 输出所有子步 | PyMAPDL 读取慢 | 使用 [`OUTRES,ALL,LAST`](FirstOrderLifeProxy.py:3131) |
+| 电流密度后处理 | MAPDL J 提取 | Radiosity 路径历史卡点 | 跳过 [`Radiosity路径J后处理`](FirstOrderLifeProxy.py:3377) |
+
+---
+
+## 7. 当前 RL / FirstOrder / JSON 回填主线（本次会话新增）
+
+本节记录从圆柱 FirstOrder 基线、JSON 回填、PPO/RL 结构优化到候选结构交接的当前主线。它与前文 [`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py:1) 的 RDSF/Radiosity 调试互补：前文主要说明 FirstOrder 求解器自身可信性，本节说明它如何作为 [`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py:1) 的基线、校准和候选复核工具。
+
+### 7.1 当前主要文件、来源与作用
+
+| 路径 | 来源/生成方式 | 当前作用 | 注意事项 |
+|---|---|---|---|
+| [`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py:1) | 主工作区根目录脚本 | FirstOrder/MAPDL 一阶寿命代理求解器；当前默认构型已切回内置圆柱 [`SAMPLE_GEOMETRY="solid_cylinder"`](FirstOrderLifeProxy.py:76) | 用于圆柱基线时应在根目录运行；用于 RL 最终构型时应使用输出目录隔离副本 |
+| [`rewritejson.py`](rewritejson.py:1) | 本轮新增脚本 | 读取根目录 FirstOrder 三个输出，校验其为圆柱基线，复制到归档目录，并回填 [`ansys_result_summary.json`](codex%20coding/outputs_v1_8/ansys_result_summary.json:1) | 默认只接受 [`solid_cylinder`](FirstOrderLifeProxy.py:76) 基线，避免把 RL final_design 误写成初始圆柱基线 |
+| [`codex coding/outputs_v1_8/baseline_cylinder_firstorder`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder) | [`rewritejson.py`](rewritejson.py:106) 复制生成 | 保存圆柱基线的 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:1)、[`temperature_distribution.csv`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/temperature_distribution.csv:1)、[`temperature_statistics.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/temperature_statistics.txt:1) | 防止根目录输出被后续 RL 构型 FirstOrder 运行覆盖后丢失基线 |
+| [`codex coding/outputs_v1_8/ansys_result_summary.json`](codex%20coding/outputs_v1_8/ansys_result_summary.json:1) | [`rewritejson.py`](rewritejson.py:121) 回填 / RL 模板生成 | 存放 FirstOrder/ANSYS 回填摘要，RL 启动时读取它做代理校准 | 当前首先作为圆柱基线输入，不是最终 RL 构型结果 |
+| [`codex coding/outputs_v1_8/calibration_report.json`](codex%20coding/outputs_v1_8/calibration_report.json:1) | [`save_startup_baseline_calibration()`](rl_topology_ppo_v1_8.py:2849) 或 [`save_calibration_report()`](rl_topology_ppo_v1_8.py:2827) 生成 | 记录 FirstOrder/ANSYS 与 RL 代理的温度、辐射、寿命倍率校准 | 只做倍率建议，不代表 ANSYS 级实时场 |
+| [`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py:1) | 当前主 RL 脚本 | 读取基线/校准，训练 PPO，导出 final 或 rejected candidate、候选池和交接文件 | 当前没有把树状/竖状自由 3D 肋片作为主搜索空间 |
+| [`codex coding/outputs_v1_8/candidate_pool`](codex%20coding/outputs_v1_8/candidate_pool) | [`save_candidate_pool()`](rl_topology_ppo_v1_8.py:2603) 导出 | 存放多样化候选，供 FirstOrder 批量重排序与后续残差代理 | 每个候选目录带 [`final_design.stl`](codex%20coding/outputs_v1_8/candidate_pool/candidate_000/final_design.stl)、[`final_design.step`](codex%20coding/outputs_v1_8/candidate_pool/candidate_000/final_design.step)、[`final_radii.csv`](codex%20coding/outputs_v1_8/candidate_pool/candidate_000/final_radii.csv) 和 [`FirstOrderLifeProxy.py`](codex%20coding/outputs_v1_8/candidate_pool/candidate_000/FirstOrderLifeProxy.py) 副本 |
+| [`codex coding/outputs_v1_8/firstorder_work`](codex%20coding/outputs_v1_8/firstorder_work) | [`sync_geometry_for_firstorder()`](rl_topology_ppo_v1_8.py:2891) 同步 | 隔离运行最终 RL 构型 FirstOrder，避免污染根目录 | 只有 final export gate 通过时才应把新 final_design 同步到这里 |
+| [`codex coding/outputs_v1_8/ansys_handoff.md`](codex%20coding/outputs_v1_8/ansys_handoff.md:1) | [`write_ansys_handoff_md()`](rl_topology_ppo_v1_8.py:2038) 生成 | 给 FirstOrder/ANSYS 队友的求解口径说明 | 若 final export gate 未通过，应看 rejected handoff，而不是旧 final_design |
+| [`codex coding/outputs_v1_8/performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1) | [`main()`](rl_topology_ppo_v1_8.py:3040) 最终汇总 | 记录本轮训练、候选池、校准、最终指标和导出状态 | PPO 完整训练后才有代表性；smoke 校验结果不能当优化结果 |
+
+### 7.2 当前 [`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py:1) 的核心结构
+
+1. **配置层**：[`Config`](rl_topology_ppo_v1_8.py:355) 固定初始几何为直径 5 mm、高度 15 mm 纯钨圆柱，并设置 [`voltage_final_v=100.0`](rl_topology_ppo_v1_8.py:369) 作为电压上限。当前 [`final_eval_voltage_v=0.0`](rl_topology_ppo_v1_8.py:400) 表示最终评估也自动搜索安全工作电压，而不是固定 0.61 V 或奖励电压本身。
+2. **动作空间**：主干半径控制点为 [`n_control=48`](rl_topology_ppo_v1_8.py:362)，规律结构参数为 [`n_action_patterns=16`](rl_topology_ppo_v1_8.py:365)，总动作维度为 [`total_action_dims=64`](rl_topology_ppo_v1_8.py:366)。这比旧的 48+8 更细，但仍避免几百维自由拓扑导致 PPO 效率大幅下降。
+3. **规律结构族**：[`decode_action()`](rl_topology_ppo_v1_8.py:862) 将 16 个结构参数拆成四组：环肋数量/高度/宽度/作用区，凹槽数量/深度/宽度/相位，波纹幅值/周期/谐波/中心对称强度，细颈深度/宽度和鼓包幅值/位置。
+4. **等效轮廓生成**：[`structured_feature_profile()`](rl_topology_ppo_v1_8.py:926) 负责把环肋、凹槽/凹坑、中心对称波纹、细颈/鼓包叠加成轴向等效外轮廓，并用端部 taper 保护电极附近区域。
+5. **体积硬投影**：所有候选经过 [`enforce_constraints()`](rl_topology_ppo_v1_8.py:1094) 和 [`project_volume_hard()`](rl_topology_ppo_v1_8.py:1081)，材料体积不靠 reward 软约束，而是每步硬投影到初始圆柱体积。
+6. **候选种子**：[`structured_seed_patterns()`](rl_topology_ppo_v1_8.py:1125) 预置 10 类结构族，覆盖宽低环肋、密集窄环肋、浅环槽、深稀疏槽、中心对称波纹、高频波纹、宽细颈、尖细颈、环肋凹槽组合、环坑细颈组合；[`structured_seed_max_count=36`](rl_topology_ppo_v1_8.py:430) 允许训练前注入更多规律候选。
+7. **物理评估**：[`evaluate_physics()`](rl_topology_ppo_v1_8.py:1451) 在当前代理模型中计算电阻、焦耳热、温度场、0-3 μm 辐射、寿命、TG/J、面积有效性和可见性等指标。
+8. **reward 目标**：[`compute_topology_reward_v2()`](rl_topology_ppo_v1_8.py:1763) 将温度、寿命、J、TG、体积主要作为约束，把超过圆柱的有效 0-3 μm 辐射和有效可见面积作为主优化目标。
+9. **最终选择**：[`feasible_metrics()`](rl_topology_ppo_v1_8.py:2301) 要求寿命、温度、体积、形变和辐射比例都达标；[`design_selection_score()`](rl_topology_ppo_v1_8.py:2348) 保持跨 seed 选择与环境内评分一致。
+10. **最终导出门槛**：[`final_export_gate_status()`](rl_topology_ppo_v1_8.py:2311) 要求候选至少达到 [`min_export_radiation_ratio=1.01`](rl_topology_ppo_v1_8.py:427) 和 [`min_export_effective_area_ratio=1.00`](rl_topology_ppo_v1_8.py:428)，否则不覆盖 [`codex coding/outputs_v1_8/final_design.stl`](codex%20coding/outputs_v1_8/final_design.stl)。
+
+### 7.3 当前推荐运行流程
+
+1. **跑圆柱 FirstOrder 基线**：在工作区根目录运行 [`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py:1)，此时默认构型应为 [`solid_cylinder`](FirstOrderLifeProxy.py:76)。输出会写到根目录的 [`first_order_life_proxy.txt`](first_order_life_proxy.txt:1)、[`temperature_distribution.csv`](temperature_distribution.csv:1)、[`temperature_statistics.txt`](temperature_statistics.txt:1)。
+2. **归档并回填基线**：运行 [`rewritejson.py`](rewritejson.py:1)。它会调用 [`require_baseline_geometry()`](rewritejson.py:95) 确认输入来自圆柱基线，再调用 [`copy_baseline_outputs()`](rewritejson.py:106) 复制三件套到 [`baseline_cylinder_firstorder`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder)，并更新 [`ansys_result_summary.json`](codex%20coding/outputs_v1_8/ansys_result_summary.json:1)。
+3. **运行 RL 训练**：运行 [`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py:1)。入口 [`main()`](rl_topology_ppo_v1_8.py:2991) 会先调用 [`save_startup_baseline_calibration()`](rl_topology_ppo_v1_8.py:2849) 读取基线回填并生成本轮校准报告，然后按 [`seeds=(42,43,44)`](rl_topology_ppo_v1_8.py:468) 多 seed 训练。
+4. **检查 final export gate**：训练后若 [`final_export_gate_status()`](rl_topology_ppo_v1_8.py:2311) 通过，脚本会导出新的 [`final_design.stl`](codex%20coding/outputs_v1_8/final_design.stl)、[`final_design.step`](codex%20coding/outputs_v1_8/final_design.step)、[`final_radii.csv`](codex%20coding/outputs_v1_8/final_radii.csv) 并同步到 [`firstorder_work`](codex%20coding/outputs_v1_8/firstorder_work)。若未通过，只导出 rejected candidate 诊断文件，不把差于圆柱的结构伪装成最终构型。
+5. **候选池 FirstOrder 重排序**：优先查看 [`candidate_pool_manifest.json`](codex%20coding/outputs_v1_8/candidate_pool/candidate_pool_manifest.json:1) 和各 [`proxy_metrics.json`](codex%20coding/outputs_v1_8/candidate_pool/candidate_000/proxy_metrics.json:1)。可以逐个进入候选目录运行其中的 [`FirstOrderLifeProxy.py`](codex%20coding/outputs_v1_8/candidate_pool/candidate_000/FirstOrderLifeProxy.py)，再把结果填入 [`firstorder_batch_results_template.json`](codex%20coding/outputs_v1_8/candidate_pool/firstorder_batch_results_template.json:1) 的副本中用于重排序。
+6. **最终校核**：RL 代理输出只用于候选生成和排序，正式结果仍必须由 [`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py:1) 或更完整 ANSYS/COMSOL 求解器对目标几何重新求解确认。
+
+### 7.4 关于 FirstOrder 精度与树/竖状肋片的当前结论
+
+1. **当前 48+16 精度对 FirstOrder 是可接受的**：[`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py:1445) 对外部构型的加载链路本身优先读 STL；若复杂 STL 超面数或需要回退，会提取轴向 profile 或从 STEP 注释读取 z-r 点，见 [`_read_final_design_step_profile()`](FirstOrderLifeProxy.py:1282)、[`_axisymmetric_profile_from_surface_vertices()`](FirstOrderLifeProxy.py:1409)、[`_create_axisymmetric_profile_surface_mesh()`](FirstOrderLifeProxy.py:1321)。因此当前 RL 的等效轴向规律结构族与 FirstOrder 更匹配。
+2. **48 个主干点 + 0.1 mm 物理网格是效率/精度折中**：[`n_control=48`](rl_topology_ppo_v1_8.py:362) 对 15 mm 高度约等效 0.32 mm 控制间距，内部再插值到 [`voxel_dz_mm=0.1`](rl_topology_ppo_v1_8.py:360) 的代理网格。若把控制点直接加到 150 或更多，会显著增加 PPO 动作维度和训练噪声。
+3. **16 个结构参数用于“规律但不随便”**：当前不是自由拓扑，而是低维工程经验族。环肋、凹槽、波纹、细颈被拆开控制，能生成有规律的非等半径圆环、环形凹坑/凹槽和中心对称波纹，同时保持温度、蒸发和寿命选区可解释。
+4. **树/竖状肋片暂不建议加入主搜索空间**：真实树状/竖状肋片会引入周向非轴对称结构，可能增加面积，但也更容易产生自遮挡、根部高 J/TG、局部热点、薄特征蒸发失效和体网格不稳定。它与当前 FirstOrder 的 profile 回退路径不完全匹配。
+5. **如后续必须加入竖肋，建议做保守第二阶段**：不要直接上自由树状分叉。更稳妥的是在候选种子或少量动作参数中加入“3/4/6 根等角度纵向筋 + 根部圆角 + 端部保护”的周期对称结构族，先用 FirstOrder 候选池检验是否真的提高有效 0-3 μm 辐射。
+
+### 7.5 当前仍需避免的误区
+
+- 0.x V 工作电压不是错误：小尺寸钨圆柱电阻约 10^-3 Ω 量级，0.6 V 可对应数百安电流和数百瓦功率；[`voltage_final_v=100.0`](rl_topology_ppo_v1_8.py:369) 是上限，不是 reward 目标。
+- 不应把寿命、温度、J、TG 继续当作主要正奖励压过辐射目标；当前口径是约束优先，真正目标是超过圆柱的有效 0-3 μm 辐射。
+- 不应只看原始表面积增加；[`area_usefulness_ratio`](rl_topology_ppo_v1_8.py:1702)、[`area_visibility_efficiency`](rl_topology_ppo_v1_8.py:1693) 和 [`radiation_visibility_efficiency`](rl_topology_ppo_v1_8.py:1656) 才是判断新增面积是否有用的关键。
+- 不应把未通过 final export gate 的候选覆盖为最终结构；应保留 rejected candidate 作为诊断，而不是污染 [`final_design.stl`](codex%20coding/outputs_v1_8/final_design.stl)。
+- 不应把 [`ansys_result_summary.json`](codex%20coding/outputs_v1_8/ansys_result_summary.json:1) 中的圆柱基线误认为 RL 最终结构结果；它首先是训练前校准/基线文件。
+
+### 7.6 后续会话新增：[`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py:1) 最新改动与验证状态
+
+本节补充上一次整理后继续发生的 RL/PPO 与 FirstOrder 复核讨论。原则是少改原文档，只把后续新增结论追加到当前主线。
+
+#### 7.6.1 赛事规则与 reward 方向再确认
+
+用户再次对照 [`赛事规则.md`](赛事规则.md:52) 确认：初始几何是纯钨直径 5 mm、高 15 mm 圆柱；体积守恒、温度小于 3000 ℃、寿命不低于初始 30%、结构连续、电极位置不变；在寿命底线下最大化能量转换效率与 0-3 μm 有效辐射。用户明确说明 100 V 是电压上限，不是必须追求的固定电压，也不是 reward 目标。
+
+因此，当前设计思想应保持：
+
+1. [`voltage_final_v`](rl_topology_ppo_v1_8.py:369) 代表 V≤100 V 上限；不能为了“看起来电压更高”奖励高电压本身。
+2. [`final_eval_voltage_v`](rl_topology_ppo_v1_8.py:400) 为 0 时，表示代理用自动安全电压搜索使温度靠近目标高温而低于 3000 ℃。
+3. 低电压本身不是错误；原始圆柱 FirstOrder 基线在 0.61 V 已有约 470 W 电功率与 447.99 W 的 0-3 μm 自由辐射，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:126) 和 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:145)。
+4. 不应设置“最低电压”作为主奖励或硬目标。若强迫更高电压，最直接路径是提高等效电阻，而在当前纯钨、5 mm×15 mm、体积守恒和连续结构约束下，这通常会诱导细颈、薄壁、蛇形路径，导致 Jmax、TGmax 和寿命恶化。
+
+#### 7.6.2 从 [`rl_v1_10.py`](rl_v1_10.py:1) 吸收与拒绝的内容
+
+用户要求仔细阅读 [`rl_v1_10.py`](rl_v1_10.py:1)，只取对当前主代码有用的部分。结论如下：
+
+- 可吸收：有限值保护、能量转换效率与功率保持权重的小幅提高、训练/导出时对弱功率候选更严格。
+- 已拒绝：固定 10 V 课程、内部空腔/环空几何、哑铃/细颈增阻逻辑、低 [`min_radius_mm`](rl_v1_10.py:279) 路线、较粗的辐射/阴影模型。
+- 当前主线仍以 [`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py:1) 为准，不盲目合并 [`rl_v1_10.py`](rl_v1_10.py:1)。
+
+已完成的主要代码侧变化包括：
+
+1. 在 [`compute_topology_reward_v2()`](rl_topology_ppo_v1_8.py:1969) 中增加有限值保护，避免 NaN/inf 指标进入 reward。
+2. 小幅提高效率与生命周期功率保持的 reward 权重，避免只靠安全低电压或冷面积伪装成进展。
+3. 小幅提高 [`progress_selection_score()`](rl_topology_ppo_v1_8.py:1939)、[`design_score()`](rl_topology_ppo_v1_8.py:1881) 和 [`design_selection_score()`](rl_topology_ppo_v1_8.py:2591) 中效率/功率保持相关权重。
+4. 将最终 gate 的硬约束与 reward 可行性拆开：新增 [`hard_constraint_metrics()`](rl_topology_ppo_v1_8.py:2530)，并让 [`final_export_gate_status()`](rl_topology_ppo_v1_8.py:2548) 使用硬约束 + 导出阈值，而不是把训练 reward 的热有效面积阈值直接混入导出 gate。
+
+完成后的轻量验证：[`python -m py_compile rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py:1) 通过；候选池 gate 诊断显示若干候选可通过代理导出门槛。
+
+#### 7.6.3 最新运行耗时与运行流程确认
+
+用户询问是否直接运行 [`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py:1)。结论：可以运行，但应先确认是否备份 [`codex coding/outputs_v1_8`](codex%20coding/outputs_v1_8)，因为运行会覆盖报告、候选池、训练日志、模型和最终导出文件。
+
+运行命令在工作区根目录执行：
+
+```cmd
+python rl_topology_ppo_v1_8.py
+```
+
+当前 [`main()`](rl_topology_ppo_v1_8.py:3425) 会执行：读取/生成启动基线校准、圆柱 sanity check、训练 3 个 seed、重评 seed 末端与候选池、写 [`final_export_gate.json`](codex%20coding/outputs_v1_8/final_export_gate.json:1)、按 gate 决定是否覆盖 [`final_design.stl`](codex%20coding/outputs_v1_8/final_design.stl)，并导出候选池。当前 [`auto_run_firstorder_after_training`](rl_topology_ppo_v1_8.py:470) 为 False，所以不会自动运行 FirstOrder。
+
+根据一次完整训练的文件时间推断：单 seed 约 65 分钟到 2 小时不等，整轮 3 seed 加候选池导出大致 3.5–4 小时，保守预留 4–5 小时。一次实际记录中 [`seed_42/ppo_topology_model.zip`](codex%20coding/outputs_v1_8/seed_42/ppo_topology_model.zip) 于 13:34 保存，[`seed_43/ppo_topology_model.zip`](codex%20coding/outputs_v1_8/seed_43/ppo_topology_model.zip) 于 15:31 保存，说明不同 seed 的实际耗时可能接近 2 小时。
+
+#### 7.6.4 圆柱 FirstOrder 信息读取已实测确认
+
+用户担心当前 RL 是否真的读取了复制到 [`codex coding/outputs_v1_8`](codex%20coding/outputs_v1_8) 中的圆柱一阶预测信息。已用命令实际验证，结果确认：
+
+```text
+firstorder_temperature_csv= codex coding/outputs_v1_8/baseline_cylinder_firstorder/temperature_distribution.csv
+temperature_csv_exists= True
+ansys_feedback_json= codex coding/outputs_v1_8/ansys_result_summary.json
+ansys_feedback_json_exists= True
+ansys_feedback_available= True
+ansys_max_temperature_c= 2982.531062
+ansys_net_radiation_0_3um_w= 447.9923230512
+ansys_life_ratio= 1.0
+temp_profile_available= True
+temp_profile_mean_c= 2961.349221598416
+temp_profile_max_c= 2982.385395
+proxy_calibration= {'temperature_multiplier': 1.0117307671133238, 'radiation_multiplier': 0.9871595496440025, 'life_ratio_multiplier': 0.9282501378839976}
+```
+
+这说明：
+
+- [`Config.firstorder_temperature_csv`](rl_topology_ppo_v1_8.py:451) 正确指向 [`temperature_distribution.csv`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/temperature_distribution.csv:1)，并被 [`load_firstorder_temperature_profile()`](rl_topology_ppo_v1_8.py:594) 读入。
+- [`Config.ansys_feedback_json`](rl_topology_ppo_v1_8.py:461) 正确指向 [`ansys_result_summary.json`](codex%20coding/outputs_v1_8/ansys_result_summary.json:1)，并被 [`load_ansys_feedback()`](rl_topology_ppo_v1_8.py:3075) 解析为可用反馈。
+- [`load_proxy_calibration()`](rl_topology_ppo_v1_8.py:567) 已读入 [`calibration_report.json`](codex%20coding/outputs_v1_8/calibration_report.json:1) 中的倍率，训练/评估时会使用圆柱 FirstOrder 回填校准信息。
+
+### 7.7 最新 FirstOrder 复核结果：当前 final_design 未通过真实目标检验
+
+用户在 [`firstorder_work`](codex%20coding/outputs_v1_8/firstorder_work) 中手动运行隔离副本 [`FirstOrderLifeProxy.py`](codex%20coding/outputs_v1_8/firstorder_work/FirstOrderLifeProxy.py:1)，对当前 RL 导出的 [`final_design.stl`](codex%20coding/outputs_v1_8/firstorder_work/final_design.stl) 做 FirstOrder 复核。该次运行约 132 秒，输出写入 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:1)。复核结论：**温度和寿命底线尚可，但优化目标失败，不应作为最终提交方案。**
+
+关键对比：
+
+| 指标 | 圆柱基线 | 当前 final_design | 结论 |
+|---|---:|---:|---|
+| 全局最高温 | 2982.531 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:32) | 2985.775 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:39) | 均低于 3000 ℃，但 final 略高 |
+| 侧壁最高温 | 2933.921 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:48) | 2942.223 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:55) | final 侧壁热点更高 |
+| 侧壁平均温度 | 2933.899 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:50) | 2901.415 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:57) | final 平均辐射温度明显下降 |
+| 侧壁温差 | 0.0795 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:51) | 79.656 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:58) | 温度均匀性严重变差 |
+| 一阶寿命 | 49.156 h，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:86) | 28.399 h，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:93) | 约为圆柱 57.8%，满足 30% 底线但损失大 |
+| 电功率 | 470.023 W，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:126) | 465.916 W，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:133) | 功率保持约 99.1% |
+| 自由辐射功率 | 467.965 W，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:142) | 456.286 W，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:149) | 下降约 2.5% |
+| 0–3 μm 自由辐射 | 447.992 W，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:145) | 436.355 W，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:152) | 下降约 2.6%，关键失败项 |
+| 0–3 μm / 电功率效率 | 约 95.31% | 约 93.66% | 下降约 1.7% |
+| Jmax | 3.973e7 A/m²，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:137) | 1.443e8 A/m²，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:144) | 约 3.6 倍，明显变差 |
+| TGmax | 3.540e4 K/m，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:149) | 8.454e6 K/m，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:156) | 约 239 倍，严重变差 |
+
+该复核还暴露出几何解释红旗：FirstOrder 将该构型分类为 `hollow_cylinder`，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:82)，并把局部厚度 median 判为约 0.2817 mm，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:88)。由于当前 RL 主线并未主动加入内部空腔，这更可能是 FirstOrder 几何分类根据外表面半径双聚类误判薄壁/空心，或者 STL/外表面起伏导致后处理解释不稳定。
+
+### 7.8 对失败原因的自洽复盘与系统性修改优先级
+
+对“辐射仍未升上去、效率和寿命都下降、是否需要最低电压”的问题，后续反复自洽检查后形成以下结论。
+
+#### 7.8.1 不是电压太低导致失败
+
+圆柱和 final_design 都是在约 0.61 V 口径下复核。圆柱在 0.61 V 下 0–3 μm 辐射更高，而 final_design 同电压下辐射更低。因此失败不是低电压本身造成，而是几何导致有效高温辐射面积和温度场变差。
+
+后续不建议引入最低电压目标。更合理的是：
+
+1. 保留 V≤100 V 作为硬上限；
+2. 保留自动安全电压作为诊断；
+3. 新增固定 0.61 V 代理复评，用于与圆柱 FirstOrder 基线同口径比较；
+4. 最终 gate 不能只看自动安全电压下的代理提升。
+
+#### 7.8.2 直接选择原因：final export gate 太宽
+
+本轮 [`final_export_gate.json`](codex%20coding/outputs_v1_8/final_export_gate.json:1) 显示：总共重评 243 个候选，其中 141 个通过 gate，但训练可行候选只有 2 个，见 [`final_export_gate.json`](codex%20coding/outputs_v1_8/final_export_gate.json:5)。最终选择来自候选池而不是 seed 末端，且使用 progress score 作为选择分数，见 [`final_export_gate.json`](codex%20coding/outputs_v1_8/final_export_gate.json:13) 和 [`final_export_gate.json`](codex%20coding/outputs_v1_8/final_export_gate.json:17)。这说明 gate 的筛选标准明显偏宽。
+
+更关键的是，代理报告已经暴露 final_design 增加的是“冷面积”而非真实高温有效面积：
+
+- 表面积增加约 1.19%，见 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1401)；
+- 有效面积只增加约 0.43%，见 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1402)；
+- 高温有效面积比只有 0.964，反而下降约 3.6%，见 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1292)；
+- 冷有效面积增长约 4.0%，见 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1297)。
+
+因此后续 gate 必须收紧：高温有效面积不应低于圆柱，冷面积增长必须严控，侧壁温差、Jmax、TGmax、端部偏差和几何分类异常必须进入硬门槛或强惩罚。
+
+#### 7.8.3 重要物理原因：端部半径没有锁定或强保护
+
+当前 [`final_radii.csv`](codex%20coding/outputs_v1_8/final_radii.csv:1) 显示 final_design 不是单纯浅微纹理，而是两端明显鼓包、中部略收：
+
+- z=0 mm 半径为 2.8209 mm，见 [`final_radii.csv`](codex%20coding/outputs_v1_8/final_radii.csv:2)；
+- z=15 mm 半径为 2.9461 mm，见 [`final_radii.csv`](codex%20coding/outputs_v1_8/final_radii.csv:49)；
+- 最小半径约 2.4483 mm，见 [`final_radii.csv`](codex%20coding/outputs_v1_8/final_radii.csv:10)。
+
+这与电极直径 5 mm 的接触口径不一致，容易诱导端部/肩部热点和电流集中。FirstOrder 也显示顶面面积增大到 2.72e-5 m²，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:20)。
+
+虽然早期约束表述允许器件端面不强制完整 5 mm 圆面，但本轮失败说明：至少对当前轴对称外轮廓主线，端部半径不应由 PPO 自由鼓包。后续应在 [`enforce_constraints()`](rl_topology_ppo_v1_8.py:1222) 或动作解码后加入端部保护：强制或强惩罚端部若干控制点偏离 2.5 mm，并限制端部附近斜率/肩部幅值。
+
+#### 7.8.4 代理模型过于乐观，未捕捉 FirstOrder 的端部热点、电流集中和温度梯度
+
+代理报告里 final_design 的 Jmax、TGmax 和表面温度标准差都较温和，见 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1422) 到 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1425)。但 FirstOrder 真实复核显示侧壁温差 79.656 ℃、Jmax 放大 3.6 倍、TGmax 放大 239 倍，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:58)、[`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:144)、[`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:156)。
+
+这说明 [`evaluate_physics()`](rl_topology_ppo_v1_8.py:1609) 的一维/轴对称代理热场对端部边界、局部肩部、电流路径和三维网格后处理风险低估明显。后续要么加入更保守的 proxy 惩罚，要么把 FirstOrder 批量复核放进候选池排序，而不能只靠代理决定 final。
+
+#### 7.8.5 短波微纹理增强是放大器，不是唯一根因
+
+当前代理中 [`shortwave_texture_enhancement_factor`](codex%20coding/outputs_v1_8/performance_report.json:1302) 对最终辐射提升有帮助，但 FirstOrder 不会真实模拟这种光谱发射率增强。因此该项不应决定最终导出。后续可将 [`enable_shortwave_texture_enhancement`](rl_topology_ppo_v1_8.py:432) 关闭，或让它只作为报告诊断，不参与 final gate。
+
+#### 7.8.6 FirstOrder 几何分类误判是红旗，但不是辐射下降的唯一直接原因
+
+[`_classify_geometry_type()`](FirstOrderLifeProxy.py:2267) 会根据外表面三角面的半径分布做双聚类判断。对有凹凸外轮廓的实心轴对称 STL，它可能把外表面半径簇误当成内外壁，从而判定为 `hollow_cylinder`。这会影响局部厚度和寿命解释，但辐射下降更直接来自侧壁平均温度下降、冷面积增加和温度场非均匀。
+
+后续应修 FirstOrder 分类：对 RL 导出的实心轴对称外轮廓，不能仅凭半径双聚类判 hollow；应结合是否存在真实内表面、法向方向、端盖封闭、中心轴实体性或 STEP/profile 元数据。
+
+#### 7.8.7 系统性修改优先级
+
+后续建议按以下顺序改，避免继续盲调 reward：
+
+1. **端部保护优先**：在 [`decode_action()`](rl_topology_ppo_v1_8.py:966) 或 [`enforce_constraints()`](rl_topology_ppo_v1_8.py:1222) 中强制/强惩罚端部若干控制点偏离 2.5 mm，并限制端部斜率与肩部鼓包。
+2. **gate 收紧**：[`final_export_gate_status()`](rl_topology_ppo_v1_8.py:2548) 必须要求高温有效面积不下降、冷面积增长很小、端部偏差合格、Jmax/TGmax/侧壁温差代理不过线。
+3. **固定 0.61 V 复评**：最终候选除了自动安全电压，还必须在 0.61 V 或圆柱基线同口径下比较辐射、效率、寿命、J/TG。
+4. **隔离短波纹理增强**：不让 [`enable_shortwave_texture_enhancement`](rl_topology_ppo_v1_8.py:432) 的收益决定 final export。
+5. **减少形变套利**：降低“必须有形变”的倾向，允许非常接近圆柱但真实 FirstOrder 更稳的候选胜出；当前 [`min_shape_change_mm`](rl_topology_ppo_v1_8.py:409) 后续可重新审视。
+6. **修 FirstOrder 几何分类**：避免 [`_classify_geometry_type()`](FirstOrderLifeProxy.py:2267) 把实心外轮廓误判为空心薄壁。
+7. **FirstOrder-in-the-loop**：PPO 负责生成候选，最终从 [`candidate_pool_manifest.json`](codex%20coding/outputs_v1_8/candidate_pool/candidate_pool_manifest.json:1) 批量挑 10–20 个候选跑 FirstOrder，再用真实 0–3 μm 辐射、效率、寿命、Jmax、TGmax、侧壁温差排序。
+
+---
+
+## 8. 新对话启动提示词建议
+
+将下面内容交给下一个 AI 时，应要求它先读本文件和当前代码，不要立即大改：
+
+“当前项目是 [`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py) 的 MAPDL 电热 + Radiosity/RDSF 视角因子辐射 + 一阶寿命代理调试，同时包含 [`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py) 的 PPO/RL 候选结构生成链路。用户明确禁止退回 SURF152，复杂几何仍必须保留视角因子/自遮挡/互辐射能力。当前 FirstOrder 代理版本采用严格两端绝热边界：只施加上下端 [`VOLT`](FirstOrderLifeProxy.py:4018) 电压边界，不启用 [`IMPLICIT_ELECTRODE_THERMAL_COUPLING`](FirstOrderLifeProxy.py:157) 和 [`IMPLICIT_ELECTRODE_CONDUCTIVE_HEAT_SINK`](FirstOrderLifeProxy.py:161)，顶/底端面不参与 RDSF 和蒸发。0.61 V 圆柱基线已跑通，并通过 [`rewritejson.py`](rewritejson.py:1) 归档到 [`baseline_cylinder_firstorder`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder) 及回填 [`ansys_result_summary.json`](codex%20coding/outputs_v1_8/ansys_result_summary.json:1)。当前 RL 主线使用 48 个主干半径点 + 16 个低维规律结构参数，总动作维度 64；结构族包括环肋、环形凹槽/凹坑、中心对称波纹、细颈/鼓包。温度、寿命、J、TG 和体积主要作为约束，真正目标是超过圆柱的有效 0-3 μm 辐射。若 final export gate 未通过，脚本不应覆盖 [`final_design.stl`](codex%20coding/outputs_v1_8/final_design.stl)，而应保留 rejected candidate 诊断。下一步若继续改，优先完整跑 PPO + candidate pool + FirstOrder 重排序；暂不建议把树状/竖状自由 3D 肋片加入主搜索空间。”
+
+---
+
+## 9. 最终交接结论
+
+- 当前 FirstOrder 主线目标：保留复杂几何可用的视角因子辐射，同时在严格两端绝热口径下得到可复现的一阶寿命代理结果。
+- 当前 RL 主线目标：在 V<=100 V、Tmax<3000 ℃、体积守恒和寿命/J/TG 约束下，用 [`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py:1) 生成能超过圆柱有效 0-3 μm 辐射的规律化候选结构。
+- 当前代码状态：[`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py:1) 已跑通当前 0.61 V 严格绝热圆柱代理算例；[`rewritejson.py`](rewritejson.py:1) 已能把基线三件套复制到 [`baseline_cylinder_firstorder`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder) 并回填 [`ansys_result_summary.json`](codex%20coding/outputs_v1_8/ansys_result_summary.json:1)；[`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py:1) 已扩展到 64 维动作空间和 final export gate。
+- 当前物理结果：圆柱基线全局最高温 2982.531 ℃、侧壁最高温 2933.921 ℃，均未超过 3000 ℃；功率闭合通过，不闭合比例约 0.44%。
+- 当前 RL 结构精度判断：48 个主干控制点 + 16 个低维结构参数对当前 FirstOrder profile/STL 链路是可接受折中；暂不建议把树状/竖状自由 3D 肋片作为主搜索空间。
+- 当前最关键未完全闭合点：FirstOrder 稳态平台历史仍不可用，应继续修 [`_extract_steady_platform_history()`](FirstOrderLifeProxy.py:3698) 的真实温度历史读取，但不能再把错误列误判为温度平台；RL 侧还需要完整重跑 PPO 并用 candidate pool 做 FirstOrder 重排序。
+- 当前最不能重复的错误：因历史读取不可用或 RDSF 调试困难而改回 SURF152，或让顶/底端面参与辐射、蒸发、导热来人为修正温度场；也不要把低于圆柱的 RL 候选覆盖成最终 [`final_design.stl`](codex%20coding/outputs_v1_8/final_design.stl)。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+后续补充原文：
+
+你说
+PS D:\GU\Huachuang\py\codex coding\outputs_v1_8\firstorder_work> & 
+================================================================================
+FirstOrderLifeProxy: 单次瞬态逼近稳态 + 一阶寿命代理 (final_design外部构型 / tetra10 体网格)
+================================================================================
+目标电压: 0.6100V
+初始温度: 27.00℃
+辐射模式: radiosity
+
+【生成 final_design.stl/step 外部构型体网格】
+[18:16:06.655] [INFO] 表面简化成功: 4608 -> 1498 三角面
+[18:16:06.655] [INFO] final_design STL 已加载: surface_vertices=751, surface_faces=1498, source=final_design.stl:ascii_stl_scale_0.001_decimated
+
+
+【启动 ANSYS】
+成功，工作目录: C:\Users\Gu-02\AppData\Local\Temp\ansys_fgykfuoxuc
+
+================================================================================
+一阶解析寿命预测法参数
+================================================================================
+【分层失效模型】
+  侧壁最高温度 T_max_side:  2937.72 ℃
+  全局最高温度 T_max_global:2985.78 ℃
+  全局最高温位置:           node=3628, r=0.5038 mm, z/H=0.9515, region=device_interior_or_side, physical_status=raw_node_location
+  轴心端部温度对称诊断:     bottom=2926.9743 ℃, top=2985.6754 ℃, ΔT=58.701087 ℃
+  侧壁热点位置状态:         resolved (side_range=79.6563℃, uniform_tol=5.8028℃)
+  侧壁最高温诊断节点:       node=607, z/H=0.9099, top1%热区均值z/H=0.9099
+  端部/电极硬约束:          两端电极直径5mm；端面不强制完整圆面；长度15mm；顶底不参与辐射/蒸发
+  分层数量:                 60
+  失效控制层:               layer=54, T=2937.72 ℃, z/H=0.9153, 位置状态=resolved
+
+极限蒸发率 Y_e,max:       5.6780e-05 kg/(m^2·s)
+几何衰减速度 v_loss:      2.9344e-09 m/s
+SDF估计最小特征尺寸:      nan mm
+失效控制局部厚度:         1.5000 mm
+局部厚度识别:             source=hollow_wall, median=0.2817 mm, geometry=hollow_cylinder, confidence=0.920
+瞬态稳态平台:             history_unavailable (samples=0, Tmax_slope=nan ℃/s, side_Tmax_slope=nan ℃/s)
+稳态能量闭合:             passed (P_elec=465.92 W, source=节点电压场重构, P_rad_free_diag=456.29 W, P_electrode=0.00 W, imbalance=2.1%)
+
+预测寿命 (分层失效法):    28.40 h [当前边界内部可信值]
+
+功率诊断参数:
+  电功率 P_elec:    465.9163 W
+  电流 I:                    7.635891e+02 A
+  电阻 R:                    7.990766e-04 Ω
+  电流/电阻/功率方法:        节点电压场重构
+  自由辐射对比 P_rad_free:  456.2863 W
+  隐式电极导热 Q_electrode: 0.0000 W
+  0-3um自由辐射对比:        436.3548 W
+
+初始状态物理参数:
+  侧壁/辐射表面温度标准差 σ_T_surface: 16.21 ℃
+  真实最大温度梯度 TG_max:  8.4542e+06 K/m
+  平均电流密度 J_avg:       3.8889e+07 A/m²
+  重构最大电流密度 J_max:   1.4433e+08 A/m²
+  重构95分位电流密度 J95:  4.3992e+07 A/m²
+  重构RMS电流密度 Jrms:    3.8800e+07 A/m²
+
+【重要说明】
+  当前边界条件下可信的物理参数：
+    - 温度场（Tmax, Tavg, TG_max）
+    - 侧壁温度分布；若侧壁近均匀，则热点位置标记为不可判定
+    - 寿命预测（仅基于侧壁分层温度，顶/底不蒸发）
+
+  仍需谨慎使用的参数（诊断/估算口径）：
+    - 当前寿命标签表示当前边界内部可信，不等同于赛题100V正式工况值
+    - P_elec / I / R / J_max：由求解后的节点VOLT场在Python重构，避免MAPDL J后处理卡顿；比温度切片估算更可信
+    - P_rad_free：自由空间辐射后处理对比，不等同于radiosity腔体净热流
+
+================================================================================
+性能统计
+================================================================================
+总耗时:                   132.12 秒
+  - 网格生成:               0.95 秒
+  - 电热求解:               98.00 秒
+网格规模:                 4778 节点, 2388 单元
+表面三角面:               1498 个
+
+结果已保存到 first_order_life_proxy.txt
+温度分布已导出到 temperature_distribution.csv (4778 个节点)
+温度统计已导出到 temperature_statistics.txt
+PS D:\GU\Huachuang\py\codex coding\outputs_v1_8\firstorder_work> 对比评价一下
+
+任务完成
+
+结论先说：**这次 FirstOrder 复核结果不理想，不能认为当前 final_design 优于原始圆柱。** 它满足温度上限和寿命 30% 底线，但 0–3 μm 辐射、能量转换效率、寿命、温度均匀性、电流密度和温度梯度相对原始圆柱都变差了。
+
+关键对比如下：
+
+| 指标 | 原始圆柱 FirstOrder | 当前 final_design FirstOrder | 评价 |
+|---|---:|---:|---|
+| 全局最高温 | 2982.53 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:32) | 2985.78 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:39) | 都低于 3000 ℃，但优化后略高 |
+| 侧壁最高温 | 2933.92 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:48) | 2942.22 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:55) | 优化后侧壁热点更高 |
+| 侧壁平均温度 | 2933.90 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:50) | 2901.42 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:57) | 优化后平均辐射温度明显降低，这是辐射下降的主因 |
+| 侧壁温差 | 0.079 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:51) | 79.66 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:58) | 明显变差，出现强热点/冷区分化 |
+| 一阶寿命 | 49.16 h，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:86) | 28.40 h，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:93) | 约为原始圆柱 57.8%，满足 30% 底线，但寿命损失较大 |
+| 电功率 | 470.02 W，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:126) | 465.92 W，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:133) | 约保留 99.1%，还可以 |
+| 自由辐射功率 | 467.97 W，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:142) | 456.29 W，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:149) | 下降约 2.5%，不达目标 |
+| 0–3 μm 辐射 | 447.99 W，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:145) | 436.35 W，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:152) | 下降约 2.6%，这是最关键的失败项 |
+| 0–3 μm / 电功率效率 | 约 95.31% | 约 93.66% | 下降约 1.7%，没有实现能量转换效率提升 |
+| 最大电流密度 | 3.97e7 A/m²，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:137) | 1.44e8 A/m²，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:144) | 约 3.6 倍，明显变差 |
+| 最大温度梯度 | 3.54e4 K/m，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:149) | 8.45e6 K/m，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:156) | 约 239 倍，严重变差 |
+| 温度标准差 | 0.013 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:148) | 16.21 ℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:155) | 明显变差 |
+
+这里最关键的问题有两个。
+
+第一，**FirstOrder 结果和 PPO 代理预测方向不一致**。PPO 报告里代理认为 seed 44 的 radiation ratio 是 1.0064、eta ratio 是 1.0089、life ratio 是 1.2355，见 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1114)。但真实 FirstOrder 复核显示 0–3 μm 辐射从 447.99 W 降到 436.35 W，效率也下降。这说明当前代理对这个构型过于乐观，尤其没有充分捕捉 FirstOrder 里的侧壁温度不均匀、电流集中和温度梯度问题。
+
+第二，**几何识别有明显红旗**。这次 final_design 在 FirstOrder 里被分类成 hollow_cylinder，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:82)，并且局部厚度 median 只有 0.2817 mm，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:88)。我们当前主线本来没有主动加入空腔，所以这个结果要么是外轮廓起伏被几何分类器误判成双半径薄壁，要么是 STL/网格导入后形成了不符合预期的薄壁/双层特征。无论是哪一种，都说明这个 final_design 的几何-物理一致性不够干净。
+
+综合评价：
+
+- **硬约束方面**：温度小于 3000 ℃，寿命还有原始圆柱约 57.8%，所以不是完全不可行。
+- **优化目标方面**：失败。0–3 μm 辐射下降约 2.6%，能量转换效率下降约 1.7%，寿命也下降约 42%。
+- **物理可信度方面**：能量闭合通过，但温度均匀性、电流密度、温度梯度和几何分类都比原始圆柱差很多。
+- **最终结论**：这个 final_design 不建议作为最终方案提交，也不应认为它完成了“优于原始圆柱”的优化目标。
+
+下一步最稳的处理方式是：不要急着用这个 final_design，而是回到候选池，优先挑 FirstOrder 里不会被识别成 hollow_cylinder、侧壁温差小、Jmax 不显著放大、0–3 μm 辐射确实超过圆柱的候选。当前这次结果也说明后续代码需要把 FirstOrder 暴露出的惩罚项进一步回灌到导出门槛里，尤其是侧壁温差、Jmax、TGmax 和几何分类异常。
+
+你说
+辐射还是没有升上去啊，电压也还是0.几v，是不是得规定一个最低电压？才能有后续一系列好的参数？而且“优化目标方面：失败。0–3 μm 辐射下降约 2.6%，能量转换效率下降约 1.7%，寿命也下降约 42%”最重要的东西都下降了，说明还是有大问题，你扫描全局好好想想怎么回事，是不是还需要较大的改动？仔细想，系统性的优化
+
+任务完成
+
+你的判断是对的：这不是再微调一点权重就能解决的问题，当前暴露的是**代理模型—几何导出—FirstOrder 复核之间的系统性偏差**。但“规定最低电压”不是优先解法，甚至可能把搜索方向带歪。
+
+## 1. 先回答电压：不建议直接规定最低电压
+
+当前 0.6V 左右不是异常。原始圆柱 FirstOrder 本身就是 0.61V、约 470W，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:126)。这是由纯钨短粗导体的极低电阻决定的。当前代码里 [`voltage_final_v`](rl_topology_ppo_v1_8.py:369) 是 100V 上限，安全搜索由 [`final_eval_voltage_v`](rl_topology_ppo_v1_8.py:400) 使用自动电压，让温度接近安全高温而不超过 3000℃。
+
+如果强行设最低电压，比如 1V，在当前电阻约 7.9e-4 Ω 下，功率会从约 470W 变成约 1260W，温度会明显超过 3000℃。如果要 10V 还能安全，等效电阻要提高到约 0.21 Ω，约为现在的 270 倍；如果要接近 100V，则需要提高到约 21 Ω，约为现在的 2.7 万倍。这在 5mm×15mm、纯钨、体积守恒、电极位置不变、连续结构约束下，基本只能靠极端细颈/长蛇形/多孔路径实现，而这会导致 Jmax、TGmax、寿命全部崩掉。
+
+所以：**低电压不是失败根因；根因是当前设计在 FirstOrder 真实复核下没有提高有效热辐射，反而造成冷面积、热点、电流集中和温度梯度。**
+
+## 2. 这次真正的问题在哪里
+
+### 问题 A：代理模型里的“辐射提升”很大程度是虚假的
+
+在 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1376) 里，代理认为最终构型辐射比是 1.016、效率比是 1.015，见 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1377)。但看原始代理辐射值就会发现问题：初始原始辐射约 444.91W，见 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1247)；最终原始辐射约 444.97W，见 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1351)。也就是说，不加那些代理修正时，几乎没有真实提升。
+
+最终代理能显示 1.6% 提升，很大程度来自 [`shortwave_texture_enhancement_factor`](codex%20coding/outputs_v1_8/performance_report.json:1302) 这类保守微纹理增强假设。但 FirstOrder 当前并不真实模拟这种 0–3 μm 光谱发射率增强，所以复核时这个收益不存在。
+
+结论：**当前代理把微纹理/表面起伏对短波辐射的提升估得过乐观。**
+
+### 问题 B：几何增加了面积，但 FirstOrder 里大量面积变成冷面积
+
+原始圆柱侧壁平均温度是 2933.90℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:50)。当前 final_design 侧壁平均温度只有 2901.42℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:57)。这一下降很关键，因为 0–3 μm 辐射对温度极其敏感。
+
+同时，原始圆柱侧壁温差只有 0.079℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:51)；当前 final_design 侧壁温差变成 79.66℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:58)。这说明现在的结构不是“整体更高效发光”，而是变成了局部热点加大片冷区。
+
+结论：**面积增加没有转化为高温有效辐射面积，反而降低了平均辐射温度。**
+
+### 问题 C：FirstOrder 暴露出严重电流集中和温度梯度
+
+原始圆柱 Jmax 是 3.97e7 A/m²，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:137)。当前 final_design Jmax 是 1.44e8 A/m²，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:144)，约 3.6 倍。
+
+原始圆柱 TGmax 是 3.54e4 K/m，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:149)。当前 final_design TGmax 是 8.45e6 K/m，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:156)，约 239 倍。
+
+这说明当前几何在真实电热场里引入了强烈局部场集中，而代理没有足够强地拦住它。
+
+### 问题 D：FirstOrder 几何分类出现红旗
+
+当前 final_design 被 FirstOrder 分类成 hollow_cylinder，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:82)，并把局部厚度 median 判成 0.2817mm，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:88)。但我们主代码并没有主动加入空腔。这更像是外轮廓起伏/肋槽被 FirstOrder 的几何分类误判成双半径薄壁，相关逻辑在 [`_compute_local_thickness_from_triangles_v7()`](FirstOrderLifeProxy.py:2544)。
+
+这会直接影响寿命估计，也说明当前导出的几何在 FirstOrder 后处理里不够“干净”。
+
+## 3. 所以是不是需要较大改动？是，需要系统性改，不是简单加最低电压
+
+我认为需要至少做 5 类改动。
+
+### 第一类：把最终评价从“安全电压搜索”改成“固定 0.61V 复核优先”
+
+不是设最低电压，而是让 RL 的最终选择和 FirstOrder 复核口径一致。既然基准圆柱和 FirstOrder 都是 0.61V，那么最终候选也应优先在 0.61V 下比较辐射、效率、寿命、Jmax、TGmax。安全电压搜索可以保留为诊断，但不能让最终 gate 只看自动安全电压下的代理优势。
+
+### 第二类：禁用或大幅降权代理里的微纹理短波增强
+
+当前 [`enable_shortwave_texture_enhancement`](rl_topology_ppo_v1_8.py:432) 让代理相信纹理会提升 0–3 μm 表观辐射，但 FirstOrder 不支持这个物理收益。后续应该把它从最终选择里拿掉，或者只作为注释性诊断，不能作为导出 gate 的正收益来源。
+
+### 第三类：把 gate 从“辐射略高即可”改成“FirstOrder 风险指标不过线”
+
+当前 [`final_export_gate_status()`](rl_topology_ppo_v1_8.py:2548) 主要看辐射比、有效面积、热有效面积、功率保持和硬约束，但没有强制拦截：侧壁温差、冷面积比例、Jmax 放大、TGmax 放大、几何分类异常。后续 gate 应新增类似这些条件：
+
+- 侧壁温差不能明显大于圆柱；
+- 温度标准差不能明显大；
+- Jmax 相对圆柱不能超过约 1.2–1.5 倍；
+- TGmax 相对圆柱不能大幅放大；
+- cold effective area 增长必须很小；
+- FirstOrder 若识别为 hollow_cylinder 或薄壁，不能直接作为最终方案。
+
+### 第四类：几何搜索空间要收敛，不要继续鼓励大幅凸起/凹陷
+
+当前最终代理构型在 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1367) 里最小半径约 2.45mm、最大半径约 2.94mm，起伏已经不算“小微纹理”。这种起伏很容易制造局部冷区、热点和电流集中。后续应该把主方向收回到“接近圆柱的浅表面改性”，比如非常浅的光滑环纹、低幅波纹，而不是追求明显肋槽。
+
+### 第五类：候选选择必须引入 FirstOrder-in-the-loop
+
+只靠代理模型选最终构型已经不可靠。更稳的路线是：PPO 负责生成候选池，随后从 [`candidate_pool_manifest.json`](codex%20coding/outputs_v1_8/candidate_pool/candidate_pool_manifest.json) 里挑前 10–20 个候选逐个跑 FirstOrder，再按真实 FirstOrder 的 0–3 μm 辐射、效率、寿命、Jmax、TGmax、侧壁温差排序。FirstOrder 单次约 2 分钟，跑 20 个候选也就几十分钟，比再盲跑几小时 PPO 更有价值。
+
+## 4. 对“最低电压”的最终判断
+
+不建议把最低电压作为正向目标。正确做法应该是：
+
+- 100V 继续作为上限；
+- 固定 0.61V 作为与当前圆柱基准一致的对比工况；
+- 安全电压搜索只作为补充诊断；
+- 用功率保持、辐射效率、Jmax、TGmax 和寿命约束来防止低功率伪优化。
+
+如果强行奖励更高电压，RL 很可能重新学出细颈、高阻、局部热点结构，表面看电压高了，实际寿命、温度梯度、电流密度和有效辐射都会更差。
+
+## 5. 总体结论
+
+这次失败不是因为 PPO 不能用，而是当前代理模型给了不真实的奖励路径：它允许通过表面起伏和微纹理假设拿到代理辐射收益，但 FirstOrder 真实复核显示这些结构造成了侧壁平均温度下降、温度不均匀、电流集中和寿命下降。
+
+所以后续需要做系统性优化：**固定 0.61V 对齐复核、去掉未被 FirstOrder 支持的短波纹理收益、加强 Jmax/TGmax/侧壁温差/冷面积/几何异常 gate、收窄几何起伏、引入候选池 FirstOrder 批量复核。** 这属于中等偏大的修改，但还不必马上上空腔或自由 3D；先把当前轴对称外轮廓模型变得物理一致，才有继续扩展复杂结构的基础。
+
+你说
+这些问题再想想，仔细想，是不是这些原因还是别的
+
+任务完成
+
+我再仔细看了一遍，之前说的“代理过乐观、微纹理收益虚高、gate 不够严”是对的，但还不是最根本。现在我认为真正的主因要分成 **三个层级**，其中最关键的是第一层：**几何导出/导入和 FirstOrder 解释口径出了偏差**。
+
+## 1. 第一主因：当前 final_design 在 FirstOrder 里不是按“实心轴对称圆柱外轮廓”被理解的
+
+这是最重要的新判断。
+
+你的 RL 主代码输出的是实心轴对称外轮廓。[`save_axisymmetric_stl()`](rl_topology_ppo_v1_8.py:2112) 明确是按一圈圈外表面加上下端盖三角面写 STL；理论上它应该是一个实心旋转体外表面。
+
+但 FirstOrder 复核时把它识别成了 `hollow_cylinder`，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:82)，并且认为 wall thickness 只有约 0.2817 mm，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:88)。这不符合我们当前 RL 的设计意图。
+
+我进一步看了 FirstOrder 的分类逻辑：[`_classify_geometry_type()`](FirstOrderLifeProxy.py:2267) 只根据表面三角面半径分布做“双半径聚类”判断，见 [`_classify_geometry_type()`](FirstOrderLifeProxy.py:2336)。如果外轮廓有局部凹槽/凸台，表面半径自然会形成两个或多个半径簇，它就可能误判为空心薄壁。也就是说：**它把外表面的凹凸半径簇，当成了内外壁半径簇。**
+
+这会导致两个后果：
+
+1. 寿命局部厚度被压低。当前 FirstOrder 认为局部厚度 median 只有 0.2817 mm，而不是实心半径约 2.5 mm。
+2. 温度/寿命诊断会偏向“薄壁/空心”解释，使最终评价比真实实心旋转体更糟，也更容易出现极大 TGmax 和寿命下降。
+
+所以，这不只是 RL 设计不好，也有 **FirstOrder 对外轮廓 STL 的几何识别误判**。
+
+## 2. 第二主因：final_design 的端部半径被 PPO 改大，破坏了电极/端部一致性
+
+我刚刚直接读了 [`final_radii.csv`](codex%20coding/outputs_v1_8/final_radii.csv)，发现一个非常关键的问题：
+
+```text
+z=0 mm 半径: 2.8209 mm
+z=15 mm 半径: 2.9461 mm
+最小半径: 2.4483 mm
+最大半径: 2.9461 mm
+```
+
+也就是说，最终几何两端半径不是 2.5 mm，而是明显变大了。虽然规则说电极位置不变，但两端电极直径是 5 mm，当前端面外轮廓半径接近 2.95 mm，会引入额外端部几何/边界解释问题。FirstOrder 日志里也能看到端面面积大于基准圆柱，例如顶面面积 2.72e-5 m²，高于原始 5mm 圆盘面积 1.96e-5 m²，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:20)。
+
+这很可能是导致全局最高温偏到顶部附近、侧壁热点靠近 z/H≈0.91、温度场强烈不均匀的重要原因。
+
+这个问题来自当前约束逻辑：[`enforce_constraints()`](rl_topology_ppo_v1_8.py:1222) 只做半径上下限、平滑和体积投影，没有强制 `r[0]=r[-1]=2.5mm`，也没有端部保护投影。虽然结构特征里有端部 taper，但 PPO 的 48 个主半径扰动仍然能直接改端部。
+
+所以这是一条比“微纹理收益虚高”更根本的错误路径：**RL 为了体积守恒和增面积，把材料堆到端部/肩部，造成 FirstOrder 边界和温度场异常。**
+
+## 3. 第三主因：代理模型的热场过于理想，没预测出 FirstOrder 的端部热点/侧壁温差/Jmax/TGmax
+
+在代理报告里，最终构型的侧壁温度标准差只有约 5.25℃，见 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1311)，TGmax 只有约 2.69e4 K/m，见 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1310)，Jmax 约 4.09e7 A/m²，见 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1309)。
+
+但 FirstOrder 复核里，侧壁温差是 79.66℃，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:58)，TGmax 是 8.45e6 K/m，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:156)，Jmax 是 1.44e8 A/m²，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:144)。
+
+这说明代理热场没有捕捉真实 3D 网格里由端部几何、局部凹凸和网格导入导致的电热集中。
+
+## 4. 之前说的“微纹理收益虚高”仍然成立，但不是唯一主因
+
+代理最终辐射比为 1.016，见 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json:1376)，其中确实有一部分来自 [`shortwave_texture_enhancement_factor`](codex%20coding/outputs_v1_8/performance_report.json:1302)。而 FirstOrder 不会真的给这个表面纹理光谱增强。所以这个原因仍然存在。
+
+但现在看，它不是最致命的。更致命的是：**导出的几何和 FirstOrder 解释出来的几何不是同一个物理对象。** RL 以为自己在优化实心外轮廓，FirstOrder 却把它当作薄壁/空心特征来做局部厚度和寿命解释，同时端部半径也已经偏离原始电极尺寸。
+
+## 5. 所以问题到底是不是“规定最低电压”？不是
+
+低电压不是这次失败的根本。因为原始圆柱本来也是 0.61V 运行，而且原始圆柱在 0.61V 下 0–3 μm 辐射是 447.99W，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/baseline_cylinder_firstorder/first_order_life_proxy.txt:145)。当前 final_design 同样 0.61V，只是变成 436.35W，见 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/firstorder_work/first_order_life_proxy.txt:152)。这说明不是电压太低导致辐射低，而是构型导致有效高温辐射变差。
+
+如果硬设最低电压，会强迫 PPO 追高电阻，而最容易的路径就是细颈/薄壁/蛇形，这正好会放大现在已经暴露的 Jmax、TGmax、寿命问题。
+
+## 6. 我现在更准确的系统性判断
+
+根因排序应是：
+
+1. **端部半径没有锁定 2.5mm，导致电极/边界和温度场异常。**
+2. **FirstOrder 几何分类把外表面凹凸误判为空心薄壁，导致寿命/厚度解释严重偏差。**
+3. **RL 代理热场过于平滑，低估端部热点、侧壁温差、Jmax、TGmax。**
+4. **导出 gate 没有把端部半径、FirstOrder 几何类型、侧壁温差、Jmax/TGmax 放进硬门槛。**
+5. **短波微纹理增强在代理中给了收益，但 FirstOrder 不验证这个收益。**
+6. **几何搜索空间仍然允许较大肩部/端部鼓包，优化方向偏向几何套利而非真实辐射提升。**
+
+## 7. 后续真正应该怎么改
+
+如果要系统性修，不是先设最低电压，而是按这个顺序：
+
+1. **强制端面半径固定为 2.5mm**，至少 `r[0]`、`r[-1]` 必须等于初始圆柱半径，端部附近 5–10% 区域也要强约束或强惩罚。
+2. **修 FirstOrder 几何分类逻辑**：对 RL 导出的实心轴对称 STL，不应仅凭半径双聚类判 hollow；要结合是否存在真实内表面、法向朝向、端盖封闭、中心轴实体性，避免把凹槽/凸台误判成空心薄壁。
+3. **最终 gate 加入端部和 FirstOrder 风险指标**：端部半径偏差、侧壁温差、Jmax 倍数、TGmax 倍数、几何类型异常都必须拦截。
+4. **把最终选择口径改成固定 0.61V + 自动安全电压双评价**：固定 0.61V 对齐圆柱 FirstOrder，自动安全电压只做安全诊断。
+5. **禁用或隔离短波纹理增强**：不能让它决定 final_design，除非后续 FirstOrder/光学模型能支持。
+6. **收窄结构幅值**：先只允许近圆柱小幅平滑外轮廓，不要让 PPO 形成端部大肩部或深槽。
+7. **候选池批量 FirstOrder 复核**：在代理无法可靠排序时，PPO 只负责生成候选，最终必须靠 FirstOrder 真实指标排序。
+
+所以我修正之前的说法：这不是单纯“reward 权重不够”或者“电压太低”的问题，而是 **边界约束、几何导出/识别、代理热场和最终选择门槛之间的不一致**。这确实需要较大、系统性的改动。
+
+你说
+再想想，仔细自洽一下检验一下
+
+任务完成后追加的最新交接：纯 Fourier 100V 锚点搜索已经从“是否存在”推进到“可作为 reward/PPO 起点”的阶段。下面这一节是本次对话的完整过程、用过的文件、当前最佳结果和下一步必须做什么。接手者只读这一节，也应能理解目前为什么先做 Fourier frontier、为什么现在该切到 reward/PPO，以及哪些文件不能误删。
+
+## 9. 本次最新主线：纯 Fourier 100V / 约 2950℃ 锚点与进入 reward 前的封顶验证
+
+### 9.1 本次对话的目标变化
+
+本轮不是继续修旧的 0.61V FirstOrder 导出失败问题，而是在 [`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py) 代理模型里重新建立一个更适合后续 reward/PPO 的 **100V 高电阻温度锚点**。用户明确的约束是：
+
+1. 只允许使用纯 Fourier 轴对称半径函数，不引入非 Fourier 的细颈族、肋片族、槽族或手工 neck family。
+2. 目标是找到 `100V` 附近、最高温接近 `2950℃` 的可达锚点。
+3. 当前 frontier 阶段只最大化真实生成后的最小半径，也就是物理评估输出里的 `metrics["min_radius_mm"]`，不能只看配置里的 radius floor。
+4. 找到锚点后，再进入 reward/PPO 去优化 `0–3μm` 辐射、寿命、生命周期辐射、J/TG 和最终 gate。
+
+这里的核心几何形式仍是 Fourier 轴对称半径：
+
+`r(z)=B+Σ A_n*cos(2πnz/L)`
+
+其中 `B` 由体积守恒解析求出，优化变量是各阶 Fourier 系数。升阶的作用不是换几何家族，而是让同一个纯 Fourier basis 能表达更长的中部近直线低半径平台和两侧补偿波峰。
+
+### 9.2 这轮用过的主要文件和作用
+
+1. [`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py)
+   - PPO/RL 主环境、物理代理、reward 和导出逻辑都在这里。
+   - 关键默认配置仍需注意：[`Config.fourier_order`](rl_topology_ppo_v1_8.py:368) 现在默认还是 `3`，[`Config.voltage_anchor_scan_only`](rl_topology_ppo_v1_8.py:386) 仍是 `True`，这说明正式进入 reward/PPO 前必须改配置。
+   - reward 入口是 [`VoxelThermalTopologyEnv.compute_topology_reward_v2()`](rl_topology_ppo_v1_8.py:2213)，目标已经是辐射、寿命、生命周期辐射和温度/J/TG 惩罚，而不是奖励电压本身。
+
+2. [`scan_fourier_radius_frontier_anchor.py`](scan_fourier_radius_frontier_anchor.py)
+   - 宽范围纯 Fourier frontier 搜索脚本。
+   - 它先在较宽 floor 区间里确认 100V 锚点确实存在，并提供了后续脚本复用的函数：配置 floor、归一化系数、估算电压、全评估、模板生成、选择下一阶 frontier 等。
+   - 上一轮 broad best 的实际最小半径约为 `0.003029917mm`，电压约 `98.379V`，最高温约 `2944.79℃`。
+
+3. [`scan_fourier_radius_frontier_focused_anchor.py`](scan_fourier_radius_frontier_focused_anchor.py)
+   - 本轮第一步新建/修改的 focused 搜索脚本。
+   - 它不再重复宽范围扫，而是集中搜索 `0.00300–0.00325mm` 边界，阶数为 `10/12/14/16`，并把 broad best 作为 seed。
+   - 该脚本的输出包括 [`fourier_radius_frontier_focused_anchor_summary.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_focused_anchor_summary.json)、[`fourier_radius_frontier_focused_anchor_summary_table.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_focused_anchor_summary_table.csv)、[`fourier_radius_frontier_focused_anchor_candidates.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_focused_anchor_candidates.csv)、[`fourier_radius_frontier_focused_anchor_global_best_radii.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_focused_anchor_global_best_radii.csv) 和 profile 图。
+
+4. [`create_focused_frontier_view_plots.py`](create_focused_frontier_view_plots.py)
+   - 用来把 focused 结果转成三张查看图。
+   - 输出在 [`view_png_outputs/`](view_png_outputs/) 下，包括 focused 最优 profile、镜像 silhouette 和不同阶数 frontier 对比图。
+   - 这些图用于确认几何趋势：中间变成长的近 floor 平台，两侧出现对称补偿波峰/鼓包。
+
+5. [`scan_fourier_radius_frontier_final_order_check.py`](scan_fourier_radius_frontier_final_order_check.py)
+   - 本轮第二步新增的最终封顶验证脚本。
+   - 它复用 focused 搜索代码，只检查 order `18/20` 和 `0.00325–0.00345mm` 窄边界，用来回答“是不是最好再升一下阶然后开始 reward”。
+   - 输出包括 [`fourier_radius_frontier_final_order_check_decision.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_final_order_check_decision.json)、[`fourier_radius_frontier_final_order_check_summary.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_final_order_check_summary.json)、[`fourier_radius_frontier_final_order_check_summary_table.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_final_order_check_summary_table.csv)、[`fourier_radius_frontier_final_order_check_candidates.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_final_order_check_candidates.csv) 和全局最优 radii/profile。
+
+6. [`scan_fourier_radius_frontier_tiny_local_confirm.py`](scan_fourier_radius_frontier_tiny_local_confirm.py)
+   - 本轮第三步新增的最后极小局部确认脚本，只检查 order `20/22` 和 `0.00345–0.00355mm`，目的是确认 final order check 后是否还值得继续 radius frontier。
+   - 输出包括 [`fourier_radius_frontier_tiny_local_confirm_decision.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_decision.json)、[`fourier_radius_frontier_tiny_local_confirm_summary.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_summary.json)、[`fourier_radius_frontier_tiny_local_confirm_summary_table.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_summary_table.csv)、[`fourier_radius_frontier_tiny_local_confirm_candidates.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_candidates.csv)、[`fourier_radius_frontier_tiny_local_confirm_global_best_radii.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_global_best_radii.csv) 和 profile 图。
+
+### 9.3 搜索过程和关键结果
+
+#### 9.3.1 broad frontier 阶段
+
+宽范围脚本 [`scan_fourier_radius_frontier_anchor.py`](scan_fourier_radius_frontier_anchor.py) 先找到一个 100V/2950℃ 附近的纯 Fourier anchor：
+
+- 实际最小半径：约 `0.003029917mm`
+- applied voltage：约 `98.379V`
+- max temperature：约 `2944.79℃`
+- 结论：纯 Fourier 路径可达 100V 温度锚点，但半径仍太接近针尖，需要 focused 边界搜索。
+
+#### 9.3.2 focused order 10/12/14/16 阶段
+
+随后写了 [`scan_fourier_radius_frontier_focused_anchor.py`](scan_fourier_radius_frontier_focused_anchor.py)，集中在 `0.00300–0.00325mm` 边界搜索。
+
+关键结果见 [`fourier_radius_frontier_focused_anchor_summary_table.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_focused_anchor_summary_table.csv)：
+
+- order 10 在 floor `0.003225mm` 已达到实际最小半径 `0.003294360mm`。
+- order 14 在 floor `0.00310mm` 进一步达到 `0.003325629mm`，100V，最高温约 `2942.71℃`。
+- order 16 没有真正突破 order 14，只是继承/复现这个 profile。
+
+focused 全局最优记录见 [`fourier_radius_frontier_focused_anchor_summary.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_focused_anchor_summary.json)：
+
+- recorded order：`16`，但本质上是继承 order 14 找到的结构。
+- applied voltage：`100.0V`
+- max temp：`2942.714℃`
+- actual min radius：`0.003325629mm`
+- near-floor length：`3.191489mm`
+- radiation ratio：约 `0.238`
+- life ratio：约 `0.00136`
+- J nonuniformity：约 `565108`
+
+这说明它只是一个高电阻温度锚点，不是最终好结构。它的辐射和寿命都很差，必须进入 reward/PPO 才可能改善。
+
+#### 9.3.3 几何趋势判断
+
+根据 focused 最优 radii 文件 [`fourier_radius_frontier_focused_anchor_global_best_radii.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_focused_anchor_global_best_radii.csv)，结构趋势很清楚：
+
+- 中部形成一段接近 floor 的低半径平台，长度约 `3.19mm`。
+- 两侧出现较大的补偿波峰/鼓包，用于维持总体积守恒。
+- 升 Fourier 阶数后，中间近直线段会继续变长，过渡更陡，两侧峰更承担体积补偿。
+
+这就是用户问“如果照趋势下去，中间类直线会进一步拉长，两边各一个波峰吗”的答案：是的，从当前 Fourier max-min frontier 看，趋势就是这样。
+
+#### 9.3.4 order 18/20 最终封顶验证
+
+用户问“是不是最好再升一下阶然后再开始 reward”，因此新增 [`scan_fourier_radius_frontier_final_order_check.py`](scan_fourier_radius_frontier_final_order_check.py)。它只做窄范围 order `18/20`，不重新大范围扫。
+
+验证结果见 [`fourier_radius_frontier_final_order_check_decision.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_final_order_check_decision.json)：
+
+- previous focused best：`0.003325629mm`
+- final check best：`0.003455575mm`
+- absolute gain：`0.000129946mm`
+- relative gain：约 `3.91%`
+- best order：`20`
+- floor：`0.00345mm`
+- applied voltage：`100.0V`
+- max temp：`2939.742℃`
+- anchor reaches target：`true`
+
+自动决策为 `material_gain_allow_one_tiny_local_pass_before_reward`，意思是：这次升阶确实有超过 2% 的实质收益，所以允许最后再做一个很小的 local pass，但不允许重启广泛 frontier 搜索。
+
+#### 9.3.5 tiny local confirm 阶段：当前最新最好 anchor
+
+最后又做了一个更窄的 tiny local confirm，输出在 [`fourier_radius_frontier_tiny_local_confirm_summary_table.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_summary_table.csv)。这个阶段只是在 final check 基础上确认 `0.00345–0.00355mm` 附近的硬边界，并顺带用 order 22 看是否还能继续突破。
+
+当前最新最好结果以 [`fourier_radius_frontier_tiny_local_confirm_decision.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_decision.json) 为准：
+
+- recorded order：`22`
+- floor：`0.00355mm`
+- actual min radius：`0.003555770039mm`
+- applied voltage：`99.605350V`
+- max temperature：`2944.778℃`
+- near-floor length：`3.191489mm`
+- local minima count：`3`
+- anchor within 100V tolerance：是，因为 `99.605V` 距 100V 小于当前 `±2V` tolerance。
+- 相对 focused best `0.003325629mm` 提升约 `6.92%`。
+- 相对 final order check best `0.003455575mm` 又提升约 `2.90%`。
+
+order 20 在同一 floor 已达到 `0.003555735883mm`，order 22 只把数值微调到 `0.003555770039mm`，增量约 `3.4e-8mm`，不构成新的可扩展趋势。因此当前判断是：**纯 Fourier max-min-radius frontier 应立即停止，不应继续无限升阶；下一阶段必须切到 reward/PPO。**
+
+### 9.4 当前最重要的结论
+
+1. 纯 Fourier 100V/约 2950℃ anchor 已经找到，而且实际最小半径从 broad 阶段的 `0.00303mm` 提升到 tiny local 阶段的 `0.00356mm`。
+2. 这个 anchor 解决的是“不要从极端针尖开始 reward/PPO”的问题，但它不是最终比赛设计。
+3. 当前 anchor 的 reward 相关指标仍很差。final check 里 radiation ratio 只有约 `0.2406`，life ratio 只有约 `0.00145`，J nonuniformity 仍在 `5e5` 量级。后续必须让 reward/PPO 去修辐射、寿命、生命周期辐射和 J/TG。
+4. 不建议继续把时间花在单目标最大化最小半径上。继续升阶大概率只是把中间平台继续拉长、两侧波峰继续补偿，可能会越来越偏向“电阻锚点”而不是高辐射/长寿命设计。
+5. 下一阶段应把当前 tiny local decision 中记录的 order 22 seed 作为 curriculum/warm start；如果为了动作维度更低，也可以退回几乎等价的 order 20 seed，但不要从随机 PPO 重新开始。
+
+### 9.5 下一步必须做什么
+
+接手者下一步不要再先跑宽范围 frontier。建议按下面顺序做：
+
+1. **先把 tiny local 当前最好 seed 固化进 PPO/reward 起点。**
+   - 优先使用 [`fourier_radius_frontier_tiny_local_confirm_decision.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_decision.json) 里记录的 seed coefficients；几何初始化也可直接使用 [`fourier_radius_frontier_tiny_local_confirm_global_best_radii.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_global_best_radii.csv)。
+   - 如果后续为了降低动作维度选择 order 20，可从 [`fourier_radius_frontier_tiny_local_confirm_candidates.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_candidates.csv) 取 floor `0.00355mm` 的 order 20 anchor；但默认交接建议使用 decision 文件中的 order 22 seed。
+
+2. **修改 [`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py) 的训练配置。**
+   - 把 [`Config.fourier_order`](rl_topology_ppo_v1_8.py:368) 从 `3` 提到 `22`，或者在确认动作空间成本过高时退回 `20`。
+   - 同步检查动作维度，至少确认 [`Config.total_action_dims`](rl_topology_ppo_v1_8.py:366) 和 Fourier 解码逻辑能表达所选阶数的系数。
+   - 把 [`Config.voltage_anchor_scan_enabled`](rl_topology_ppo_v1_8.py:385) 和 [`Config.voltage_anchor_scan_only`](rl_topology_ppo_v1_8.py:386) 都关掉，进入真正 PPO/reward 阶段。
+   - 保持自动安全电压搜索，`applied_voltage_v` 只作为 `<=100V` 的工况约束，不作为 reward 目标。
+
+3. **reward/PPO 不要奖励继续变细。**
+   - 当前最小半径已经足够作为起点，reward 应主要推高 `0–3μm` 辐射、生命周期平均 `0–3μm` 辐射、life ratio、hot effective area，并压低 J/TG、温度不均匀和无效冷面积。
+   - 对 `min_radius_mm` 建议只作为安全下限或弱保护，不要继续作为主目标，否则 PPO 会继续沿着细平台/侧峰方向走。
+
+4. **候选选择与 final gate 要比以前更硬。**
+   - 必须拦截 radiation ratio 低于圆柱、life ratio 过低、J/TG 非均匀、冷面积增长、高温有效面积下降的候选。
+   - 不要让 progress_score 代替完整 design_score 决定最终导出。
+   - 如果后续仍做 FirstOrder 复核，必须区分代理自动安全电压和固定 FirstOrder 工况，不要混用口径。
+
+5. **如果还想做图，先补 tiny local 图，不要继续扫。**
+   - 目前 tiny local 已有 [`fourier_radius_frontier_tiny_local_confirm_global_best_profile.png`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_global_best_profile.png) 和 radii。
+   - 可以仿照 [`create_focused_frontier_view_plots.py`](create_focused_frontier_view_plots.py) 再输出 tiny local silhouette/frontier 对比图，但这只是展示，不是新的搜索主线。
+
+6. **进入 PPO 后的第一轮成功标准。**
+   - 不要求一上来超过所有指标，而是要求在保持 100V 安全温度 anchor 不丢失的前提下，把 radiation ratio 从约 `0.24` 明显往上推，同时 life ratio 和 J/TG 不继续恶化。
+   - 如果 reward 一开始把 min radius 拉回 `0.003mm` 以下或产生更尖的局部 neck，应立即加下限/惩罚或回滚 reward 设置。
+
+### 9.6 给下一个 AI 的禁止事项
+
+1. 不要把当前工作误解为要引入非 Fourier neck family；用户明确要求纯 Fourier。
+2. 不要重启 `0.002–0.015mm` 宽范围扫；当前 frontier 已经足够，下一步是 reward/PPO。
+3. 不要只看配置 floor，要看物理评估输出的 actual `min_radius_mm`。
+4. 不要把 100V 当 reward 目标；电压只是安全工作点和约束。
+5. 不要把当前 anchor 当最终设计；它只是高电阻温度锚点，辐射/寿命指标仍很差。
+6. 不要继续无限升 order。order 22 已经没有新突破，继续升阶前必须先证明 reward/PPO 不能改善。
+
+### 9.7 当前一句话交接结论
+
+目前最好的纯 Fourier 100V/约 2950℃ 锚点来自 tiny local confirm：recorded order 22、floor `0.00355mm`、actual min radius `0.003555770039mm`、applied voltage `99.605V`、max temp `2944.78℃`。现在应该停止单目标 frontier 搜索，把这个结构作为 warm start 进入 [`VoxelThermalTopologyEnv.compute_topology_reward_v2()`](rl_topology_ppo_v1_8.py:2213) 对应的 reward/PPO 阶段，重点优化辐射、寿命、生命周期辐射和 J/TG，而不是继续追求更大的最小半径。
+
+## 10. 从首个一阶代理到当前 tiny-local Fourier 锚点的完整流程总览
+
+这一节按时间线总结从首个一阶寿命代理验证、PPO/导出失败复核、100V 电压锚点探索，到当前 tiny-local Fourier frontier 封顶的完整思路、文件和重要输出。接手者如果只想快速恢复本轮工作状态，应先读本节，再回看第 9 节的细节。
+
+### 10.1 第一阶段：先把一阶寿命代理跑通并确定物理口径
+
+最早的主线不是 Fourier，而是把 [`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py) 这条一阶代理链路跑可信。它的作用是：把几何或 STL 转为 Gmsh/MAPDL 网格，施加电热耦合和侧壁 Radiosity/RDSF 辐射，然后输出温度场、辐射功率、蒸发寿命和 J/TG 风险。
+
+这一阶段形成的关键口径是：两端电极固定为直径 5mm 圆盘，长度固定 15mm；顶底不辐射、不蒸发、热学严格绝热；侧壁才是辐射和寿命评价面。当前可参考的首个一阶代理输出是 [`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/first_order_life_proxy.txt)，配套温度文件是 [`temperature_distribution.csv`](codex%20coding/outputs_v1_8/temperature_distribution.csv) 和 [`temperature_statistics.txt`](codex%20coding/outputs_v1_8/temperature_statistics.txt)。该输出里的代表性结果是：全局最高温约 `2983.92℃`，侧壁最高温约 `2943.09℃`，侧壁温差约 `115.19℃`，一阶预测寿命约 `27.52h`，电功率约 `463.81W`，自由空间侧壁辐射诊断约 `457.45W`，0–3μm 自由辐射约 `437.18W`。
+
+这个阶段的重要结论是：一阶代理可运行，但它暴露出端部热点、侧壁温差、几何分类和 J/TG 风险。因此后续不能只相信 RL 代理的平滑温度场，也不能让最终 gate 只看代理 reward。
+
+### 10.2 第二阶段：旧 PPO 结果和 FirstOrder 复核暴露出导出/边界不一致
+
+随后检查了 [`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py) 生成的旧 PPO 构型以及导出到 [`final_design.step`](codex%20coding/outputs_v1_8/final_design.step)、[`final_design.stl`](codex%20coding/outputs_v1_8/final_design.stl) 后的 FirstOrder 复核。代理侧的重要报告是 [`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json)，FirstOrder 复核目录是 [`firstorder_work/`](codex%20coding/outputs_v1_8/firstorder_work/)。
+
+这一阶段发现：代理里看起来不错的结构，在 FirstOrder 下并没有稳定超过基准圆柱；端部/肩部鼓包、几何分类误判、侧壁温差和 J/TG 风险会让代理收益失真。之前第 8 节已经详细记录了这些问题。它直接改变了后续策略：不要先盲目训练 PPO，而是先在纯 Fourier 族里找一个可控的高电阻 100V/约 2950℃ 温度锚点，再用它作为后续 reward/PPO 的 warm start。
+
+### 10.3 第三阶段：从一阶、二阶、三阶电压锚点扫描确认 100V 可达性
+
+电压锚点探索先从低阶 Fourier 开始。这里的目标不是最终比赛得分，而是回答：在代理模型中，纯 Fourier 轴对称半径函数能不能到 100V 且最高温接近 2950℃。
+
+用到的关键文件和结果如下：
+
+1. [`voltage_anchor_scan_summary.json`](codex%20coding/outputs_v1_8/voltage_anchor_scan_summary.json)
+   - 这是首个一阶 Fourier 电压锚点扫描结果。
+   - 配置为 fourier order 1、260 个扫描点、最小半径 floor `0.002mm`。
+   - 最高 applied voltage 只有约 `61.686V`，没有进入 100V tolerance。
+   - 结论：一阶不够，不能作为 100V anchor。
+
+2. [`scan_voltage_anchor_a1_a2.py`](scan_voltage_anchor_a1_a2.py) 与 [`voltage_anchor_scan_a1_a2_summary.json`](codex%20coding/outputs_v1_8/voltage_anchor_scan_a1_a2_summary.json)
+   - 二阶 A1/A2 直接网格扫描。
+   - 最高 applied voltage 约 `87.628V`，仍没有进入 100V tolerance。
+   - 结论：二阶仍不够，虽然电阻明显提高，但无法稳定到 100V。
+
+3. [`scan_voltage_anchor_a1_a2_a3.py`](scan_voltage_anchor_a1_a2_a3.py) 与 [`voltage_anchor_scan_a1_a2_a3_summary.json`](codex%20coding/outputs_v1_8/voltage_anchor_scan_a1_a2_a3_summary.json)
+   - 三阶 A1/A2/A3 粗扫加全评估。
+   - 已经出现 100V 附近 anchor，例如 applied voltage `100.0V`、max temp `2933.86℃`、actual min radius `0.00201379mm`。
+   - 但半径极端接近 floor，radiation ratio 约 `0.367`，life ratio 约 `0.000967`，J nonuniformity 约 `1.53e6`。
+   - 结论：三阶证明 100V 可达，但这个 anchor 太像针尖，不能直接进入 reward/PPO。
+
+### 10.4 第四阶段：纯 Fourier 低/中阶 ladder 和 maximin，把目标从“能到 100V”改成“别太针尖”
+
+确认 100V 可达后，搜索目标转为在满足 100V/温度 anchor 的同时提高真实生成后的 actual min radius，而不是只追求电压。
+
+1. [`scan_fourier_order_radius_ladder.py`](scan_fourier_order_radius_ladder.py) 与 [`fourier_order_radius_ladder_summary.json`](codex%20coding/outputs_v1_8/fourier_order_radius_ladder_summary.json)
+   - 对 order `3/4/5/6` 和不同 min-radius ladder 做 beam/full eval。
+   - 它说明低阶 Fourier 可生成 100V 附近结构，但多数仍卡在约 `0.002mm` 量级，或者温度偏差/半径约束不够理想。
+   - 这是从低阶存在性扫描转向系统 frontier 搜索的过渡脚本。
+
+2. [`scan_fourier_maximin_radius_anchor.py`](scan_fourier_maximin_radius_anchor.py) 与 [`fourier_maximin_radius_anchor_summary.json`](codex%20coding/outputs_v1_8/fourier_maximin_radius_anchor_summary.json)
+   - 直接在纯 Fourier 系数空间中最大化满足 100V/温度条件的 actual min radius。
+   - 全局 best 为 order 5，applied voltage `100.0V`，max temp `2944.78℃`，actual min radius `0.002883953mm`。
+   - 结论：比三阶针尖明显好，但仍太细，后续需要更高阶和更细的 floor frontier。
+
+3. [`scan_fourier_high_order_radius_search.py`](scan_fourier_high_order_radius_search.py) 与 [`fourier_high_order_radius_search_summary.json`](codex%20coding/outputs_v1_8/fourier_high_order_radius_search_summary.json)
+   - 尝试 order `8/10/12`，但 floor 直接设到 `0.005/0.01mm` 后没有找到 100V/温度 anchor。
+   - 代表性 closest voltage 只有约 `54.27V`。
+   - 结论：不能一下把 floor 提太高，必须在 `0.0029–0.0036mm` 附近逐步爬 frontier。
+
+### 10.5 第五阶段：radius frontier 从 broad 到 focused，再到 final/tiny 封顶
+
+这一阶段是当前最新主线，完全坚持纯 Fourier，不引入非 Fourier neck、slot、rib 或手工几何族。它的核心指标是 actual min radius，而不是配置 floor。
+
+1. [`scan_fourier_radius_frontier_anchor.py`](scan_fourier_radius_frontier_anchor.py) 与 [`fourier_radius_frontier_anchor_summary_table.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_anchor_summary_table.csv)
+   - broad frontier 搜索，复用高阶 Fourier 模板和全评估。
+   - 找到 broad best：order 10/12 附近，actual min radius 约 `0.003029917mm`，applied voltage 约 `98.379V`，max temp 约 `2944.79℃`。
+   - 结论：actual min radius 首次超过 `0.003mm`，值得做 focused 搜索。
+
+2. [`scan_fourier_radius_frontier_focused_anchor.py`](scan_fourier_radius_frontier_focused_anchor.py) 与 [`fourier_radius_frontier_focused_anchor_summary.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_focused_anchor_summary.json)
+   - focused 在 `0.00300–0.00325mm` 附近扫 order `10/12/14/16`。
+   - focused best actual min radius 为 `0.003325629mm`，applied voltage `100.0V`，max temp `2942.71℃`。
+   - order 16 主要继承 order 14 结构，没有大幅新突破。
+
+3. [`create_focused_frontier_view_plots.py`](create_focused_frontier_view_plots.py) 和 [`view_png_outputs/`](view_png_outputs/)
+   - 输出 focused profile、silhouette 和 frontier-by-order 图。
+   - 图上确认趋势：中间形成长近 floor 平台，两侧出现对称补偿波峰。升阶会继续拉长中部平台、让两侧峰承担体积守恒。
+
+4. [`scan_fourier_radius_frontier_final_order_check.py`](scan_fourier_radius_frontier_final_order_check.py) 与 [`fourier_radius_frontier_final_order_check_decision.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_final_order_check_decision.json)
+   - 只检查 order `18/20` 和 `0.00325–0.00345mm`。
+   - final check best 为 `0.003455574862mm`，相对 focused best 提升约 `3.91%`，best order `20`，floor `0.00345mm`，applied voltage `100.0V`，max temp `2939.74℃`。
+   - 自动决策允许最后一个 tiny local pass。
+
+5. [`scan_fourier_radius_frontier_tiny_local_confirm.py`](scan_fourier_radius_frontier_tiny_local_confirm.py) 与 [`fourier_radius_frontier_tiny_local_confirm_decision.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_decision.json)
+   - 只检查 order `20/22` 和 `0.00345–0.00355mm`。
+   - 最终 best recorded order `22`，floor `0.00355mm`，actual min radius `0.003555770039mm`，applied voltage `99.605350V`，max temp `2944.78℃`。
+   - 相对 final check best 再提升约 `2.90%`，相对 focused best 累计提升约 `6.92%`。
+   - decision 为 `tiny_local_confirmed_stop_frontier_start_reward`，并明确 stop radius frontier now。
+
+### 10.6 当前最重要的输出文件索引
+
+- 一阶代理核心：[`FirstOrderLifeProxy.py`](FirstOrderLifeProxy.py)
+- 一阶代理最新输出：[`first_order_life_proxy.txt`](codex%20coding/outputs_v1_8/first_order_life_proxy.txt)、[`temperature_distribution.csv`](codex%20coding/outputs_v1_8/temperature_distribution.csv)、[`temperature_statistics.txt`](codex%20coding/outputs_v1_8/temperature_statistics.txt)
+- RL/PPO 代理核心：[`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py)
+- 旧代理报告：[`performance_report.json`](codex%20coding/outputs_v1_8/performance_report.json)
+- 一阶 Fourier anchor 扫描：[`voltage_anchor_scan_summary.json`](codex%20coding/outputs_v1_8/voltage_anchor_scan_summary.json)
+- 二阶 Fourier anchor 扫描：[`voltage_anchor_scan_a1_a2_summary.json`](codex%20coding/outputs_v1_8/voltage_anchor_scan_a1_a2_summary.json)
+- 三阶 Fourier anchor 扫描：[`voltage_anchor_scan_a1_a2_a3_summary.json`](codex%20coding/outputs_v1_8/voltage_anchor_scan_a1_a2_a3_summary.json)
+- 低/中阶 ladder：[`fourier_order_radius_ladder_summary.json`](codex%20coding/outputs_v1_8/fourier_order_radius_ladder_summary.json)
+- maximin 初步前沿：[`fourier_maximin_radius_anchor_summary.json`](codex%20coding/outputs_v1_8/fourier_maximin_radius_anchor_summary.json)
+- 高阶失败/边界探索：[`fourier_high_order_radius_search_summary.json`](codex%20coding/outputs_v1_8/fourier_high_order_radius_search_summary.json)
+- broad radius frontier：[`fourier_radius_frontier_anchor_summary.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_anchor_summary.json)
+- focused radius frontier：[`fourier_radius_frontier_focused_anchor_summary.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_focused_anchor_summary.json)
+- final order check 决策：[`fourier_radius_frontier_final_order_check_decision.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_final_order_check_decision.json)
+- tiny local 最终决策：[`fourier_radius_frontier_tiny_local_confirm_decision.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_decision.json)
+- tiny local 最终半径剖面：[`fourier_radius_frontier_tiny_local_confirm_global_best_radii.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_global_best_radii.csv)
+
+### 10.7 这条路线的核心思路总结
+
+1. 一阶代理阶段解决“怎么评价真实几何和寿命”，但也暴露出 FirstOrder 与代理之间的边界/热场差异。
+2. 旧 PPO 直接导出失败说明：不能让代理 reward 在没有硬 gate 的情况下自由套利端部、肩部、微纹理或几何分类漏洞。
+3. 低阶 Fourier 电压扫描解决“100V 是否可达”：一阶、二阶不够，三阶可达但过于针尖。
+4. maximin 与 radius frontier 解决“从 100V 针尖变成可作为 PPO 起点的较稳 anchor”：actual min radius 从约 `0.00201mm` 提到 `0.00355577mm`。
+5. final/tiny 封顶解决“是否还要继续升阶”：order 22 只带来极微小继承式提升，已经不值得继续做单目标 radius frontier。
+6. 下一步的唯一主线应是 reward/PPO：以当前 seed 保持 100V/约 2950℃ anchor，同时优化 0–3μm 辐射、生命周期辐射、寿命、J/TG 和温度均匀性。
+
+### 10.8 下一步执行清单
+
+1. 在 [`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py) 中把 [`Config.fourier_order`](rl_topology_ppo_v1_8.py:368) 提到 `22`，或在确认动作空间成本过高时用 `20`。
+2. 在 [`rl_topology_ppo_v1_8.py`](rl_topology_ppo_v1_8.py) 中关闭 [`Config.voltage_anchor_scan_enabled`](rl_topology_ppo_v1_8.py:385) 和 [`Config.voltage_anchor_scan_only`](rl_topology_ppo_v1_8.py:386)。
+3. 用 [`fourier_radius_frontier_tiny_local_confirm_decision.json`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_decision.json) 里的 seed coefficients 初始化 PPO；如实现上更方便，也可用 [`fourier_radius_frontier_tiny_local_confirm_global_best_radii.csv`](codex%20coding/outputs_v1_8/fourier_radius_frontier_tiny_local_confirm_global_best_radii.csv) 初始化半径剖面。
+4. reward 主目标切到 [`VoxelThermalTopologyEnv.compute_topology_reward_v2()`](rl_topology_ppo_v1_8.py:2213) 已描述的辐射、寿命、生命周期辐射和 J/TG；actual min radius 只做安全保护，不再做主目标。
+5. 第一轮 PPO 成功标准不是马上最终夺分，而是 radiation ratio 明显高于当前 anchor 的约 `0.24`，life ratio 不继续恶化，J/TG 与温度不均匀不能比当前 seed 更差。
+6. 不要再启动新的宽范围 Fourier frontier；除非 reward/PPO 明确失败且能证明失败原因不是 reward/gate，而是 seed 半径不足。

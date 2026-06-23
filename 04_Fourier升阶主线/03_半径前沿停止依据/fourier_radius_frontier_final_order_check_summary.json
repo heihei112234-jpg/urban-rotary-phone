@@ -1,0 +1,3335 @@
+{
+  "purpose": "focused_pure_fourier_radius_floor_frontier_voltage_anchor_search",
+  "interpretation": "Focused follow-up of the broad pure Fourier frontier. It only searches the 0.00300--0.00325 mm boundary, ranks feasible anchors by actual min_radius_mm first, and keeps the final profile in the original Fourier axisymmetric basis.",
+  "previous_global_best": {
+    "actual_min_radius_mm": 0.0033256293287648314,
+    "applied_voltage_v": 100.0,
+    "max_temp_c": 2942.7144142126394,
+    "scaled_coefficients_mm": [
+      2.0878309703525093,
+      -0.4235939568765306,
+      -0.8459979086755137,
+      -0.20149498077633107,
+      0.03770239740898148,
+      0.02108247383612953,
+      0.0059759938169830235,
+      -0.011326069283816199,
+      -0.0016824607353659973,
+      0.00561798207578422,
+      0.0005354752781798636,
+      -0.0004327817211638225
+    ]
+  },
+  "scan_config": {
+    "orders": [
+      18,
+      20
+    ],
+    "radius_floors_mm": [
+      0.00325,
+      0.003275,
+      0.0033,
+      0.003325,
+      0.00335,
+      0.003375,
+      0.0034,
+      0.003425,
+      0.00345
+    ],
+    "duty_fractions": [
+      0.045,
+      0.06,
+      0.08,
+      0.105,
+      0.135,
+      0.17,
+      0.22,
+      0.3,
+      0.42
+    ],
+    "smooth_passes": [
+      1,
+      4,
+      7
+    ],
+    "template_multipliers": [
+      0.75,
+      0.95,
+      1.15,
+      1.45,
+      1.85,
+      2.35
+    ],
+    "full_eval_per_floor": 112,
+    "local_parent_count": 42,
+    "local_mutations_per_parent": 4,
+    "next_order_frontier_size": 160,
+    "external_seed_limit": 72,
+    "rng_seed": 20260505,
+    "target_voltage_v": 100.0,
+    "voltage_tolerance_v": 2.0,
+    "target_max_temp_c": 2950.0,
+    "temperature_abs_tolerance_c": 45.0
+  },
+  "counts": {
+    "floor_combos": 18,
+    "candidate_rows": 2016,
+    "feasible_floor_combos": 16
+  },
+  "global_best_anchor_by_actual_min_radius": {
+    "order": 20,
+    "radius_floor_mm": 0.00345,
+    "stage": "focused_inherited_direct",
+    "scaled_coefficients_mm": [
+      2.0684916140075695,
+      -0.46824750182576896,
+      -0.8932254167579146,
+      -0.20887982341809486,
+      0.043473862906575754,
+      0.012952366459893803,
+      0.012176564704280517,
+      0.0077118224050017215,
+      0.0017269444043838276,
+      0.00027266996414814903,
+      -0.0010840143967581228,
+      0.00014404922354485872
+    ],
+    "applied_voltage_v": 100.0,
+    "raw_estimated_voltage_v": 100.49611064226085,
+    "voltage_error_v": 0.0,
+    "max_temp_c": 2939.7415701834025,
+    "temperature_target_abs_error_c": 10.258429816597527,
+    "min_radius_mm": 0.003455574862097591,
+    "near_floor_length_mm": 3.1914893617021276,
+    "local_minima_count": 4,
+    "resistance_ohm": 54.4836050697009,
+    "radiation_ratio": 0.24057212502264028,
+    "life_ratio": 0.0014545974492722875,
+    "j_nonuniformity": 523066.9625407798,
+    "anchor_reaches_target": true
+  },
+  "improved_over_previous_global_best": true,
+  "floor_summaries": [
+    {
+      "order": 18,
+      "radius_floor_mm": 0.00325,
+      "estimate_candidates": 1843,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 6,
+        "within_voltage_and_temperature_tolerance": 6
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 68.32093158394854,
+          "max": 100.0,
+          "mean": 78.45027356675106
+        },
+        "raw_estimated_voltage_v": {
+          "min": 68.32093158394852,
+          "max": 102.00428672262571,
+          "mean": 78.50066871006295
+        },
+        "min_radius_mm": {
+          "min": 0.0032525194872089977,
+          "max": 0.004785953185764316,
+          "mean": 0.003302905906253235
+        },
+        "near_floor_length_mm": {
+          "min": 0.6382978723404256,
+          "max": 3.1914893617021276,
+          "mean": 1.778115501519757
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 11.0,
+          "mean": 4.633928571428571
+        },
+        "resistance_ohm": {
+          "min": 13.96426205952936,
+          "max": 56.87314340949591,
+          "mean": 33.48984057075468
+        },
+        "radiation_ratio": {
+          "min": 0.23051422028504426,
+          "max": 0.7367578862368884,
+          "mean": 0.25598987848492044
+        },
+        "j_nonuniformity": {
+          "min": 271452.9440988991,
+          "max": 590798.6138467959,
+          "mean": 544798.1683925664
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.00325,
+          "stage": "focused_inherited_scale_probe",
+          "scaled_coefficients_mm": [
+            2.0878763244971363,
+            -0.42360315864710313,
+            -0.8460162863660686,
+            -0.20149935787037246,
+            0.03770321642163583,
+            0.021082931812652073,
+            0.0059761236340475825,
+            -0.011326315321063297,
+            -0.0016824972836156423,
+            0.005618104115726722,
+            0.000535486910358692,
+            -0.0004327911225210455
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 102.00428672262571,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2922.125173063396,
+          "temperature_target_abs_error_c": 27.874826936604222,
+          "min_radius_mm": 0.0032540706871059407,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 56.87314340949591,
+          "radiation_ratio": 0.23051422028504426,
+          "life_ratio": 0.0016302358751485422,
+          "j_nonuniformity": 590235.4854117018,
+          "anchor_reaches_target": true
+        },
+        "max_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.00325,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0878309703525093,
+            -0.4235939568765306,
+            -0.8459979086755137,
+            -0.20149498077633107,
+            0.03770239740898148,
+            0.02108247383612953,
+            0.0059759938169830235,
+            -0.011326069283816199,
+            -0.0016824607353659973,
+            0.00561798207578422,
+            0.0005354752781798636,
+            -0.0004327817211638225
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.24367903046519,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2942.714606842923,
+          "temperature_target_abs_error_c": 7.285393157077124,
+          "min_radius_mm": 0.0033256293287648314,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 55.186442958179605,
+          "radiation_ratio": 0.23831415319679128,
+          "life_ratio": 0.0013577324620924998,
+          "j_nonuniformity": 565108.1434373867,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 18,
+          "radius_floor_mm": 0.00325,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0878309703525093,
+            -0.4235939568765306,
+            -0.8459979086755137,
+            -0.20149498077633107,
+            0.03770239740898148,
+            0.02108247383612953,
+            0.0059759938169830235,
+            -0.011326069283816199,
+            -0.0016824607353659973,
+            0.00561798207578422,
+            0.0005354752781798636,
+            -0.0004327817211638225
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.24367903046519,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2942.714606842923,
+          "temperature_target_abs_error_c": 7.285393157077124,
+          "min_radius_mm": 0.0033256293287648314,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 55.186442958179605,
+          "radiation_ratio": 0.23831415319679128,
+          "life_ratio": 0.0013577324620924998,
+          "j_nonuniformity": 565108.1434373867,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.00325,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0878309703525093,
+            -0.4235939568765306,
+            -0.8459979086755137,
+            -0.20149498077633107,
+            0.03770239740898148,
+            0.02108247383612953,
+            0.0059759938169830235,
+            -0.011326069283816199,
+            -0.0016824607353659973,
+            0.00561798207578422,
+            0.0005354752781798636,
+            -0.0004327817211638225
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.24367903046519,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2942.714606842923,
+          "temperature_target_abs_error_c": 7.285393157077124,
+          "min_radius_mm": 0.0033256293287648314,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 55.186442958179605,
+          "radiation_ratio": 0.23831415319679128,
+          "life_ratio": 0.0013577324620924998,
+          "j_nonuniformity": 565108.1434373867,
+          "anchor_reaches_target": true
+        }
+      }
+    },
+    {
+      "order": 18,
+      "radius_floor_mm": 0.003275,
+      "estimate_candidates": 1842,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 6,
+        "within_voltage_and_temperature_tolerance": 6
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 66.00288268392464,
+          "max": 100.0,
+          "mean": 75.50594552611064
+        },
+        "raw_estimated_voltage_v": {
+          "min": 66.00288268392464,
+          "max": 103.41238319862765,
+          "mean": 75.55867875655622
+        },
+        "min_radius_mm": {
+          "min": 0.0032773981697694888,
+          "max": 0.004868825334029555,
+          "mean": 0.0033069017405907247
+        },
+        "near_floor_length_mm": {
+          "min": 0.6382978723404256,
+          "max": 3.1914893617021276,
+          "mean": 1.6185410334346504
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 12.0,
+          "mean": 4.633928571428571
+        },
+        "resistance_ohm": {
+          "min": 12.828202581709867,
+          "max": 58.300450500728424,
+          "mean": 30.61786748931574
+        },
+        "radiation_ratio": {
+          "min": 0.22567626768569088,
+          "max": 0.7400628923053584,
+          "mean": 0.2674758336374276
+        },
+        "j_nonuniformity": {
+          "min": 261991.1511218806,
+          "max": 581424.538137332,
+          "mean": 530792.3290143417
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.003275,
+          "stage": "focused_seed_micro_mutation",
+          "scaled_coefficients_mm": [
+            2.0831995905490883,
+            -0.43030321694303764,
+            -0.8341958942213686,
+            -0.19270869249868255,
+            0.03833916377621725,
+            0.020372585882771427,
+            0.003086737261719764,
+            -0.01120569070945429,
+            -0.002665818767965277,
+            0.0014393497212222023,
+            0.0005263857024181588,
+            0.0015737040979588222
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 103.41238319862765,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2906.0024744874972,
+          "temperature_target_abs_error_c": 43.99752551250276,
+          "min_radius_mm": 0.003278944207085052,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 6,
+          "resistance_ohm": 58.300450500728424,
+          "radiation_ratio": 0.22567626768569088,
+          "life_ratio": 0.0019936533652385275,
+          "j_nonuniformity": 577232.8799344099,
+          "anchor_reaches_target": true
+        },
+        "max_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.003275,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0878309703525093,
+            -0.4235939568765306,
+            -0.8459979086755137,
+            -0.20149498077633107,
+            0.03770239740898148,
+            0.02108247383612953,
+            0.0059759938169830235,
+            -0.011326069283816199,
+            -0.0016824607353659973,
+            0.00561798207578422,
+            0.0005354752781798636,
+            -0.0004327817211638225
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.24367903046519,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2942.714606842923,
+          "temperature_target_abs_error_c": 7.285393157077124,
+          "min_radius_mm": 0.0033256293287648314,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 55.186442958179605,
+          "radiation_ratio": 0.23831415319679128,
+          "life_ratio": 0.0013577324620924998,
+          "j_nonuniformity": 565108.1434373867,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 18,
+          "radius_floor_mm": 0.003275,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0878309703525093,
+            -0.4235939568765306,
+            -0.8459979086755137,
+            -0.20149498077633107,
+            0.03770239740898148,
+            0.02108247383612953,
+            0.0059759938169830235,
+            -0.011326069283816199,
+            -0.0016824607353659973,
+            0.00561798207578422,
+            0.0005354752781798636,
+            -0.0004327817211638225
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.24367903046519,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2942.714606842923,
+          "temperature_target_abs_error_c": 7.285393157077124,
+          "min_radius_mm": 0.0033256293287648314,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 55.186442958179605,
+          "radiation_ratio": 0.23831415319679128,
+          "life_ratio": 0.0013577324620924998,
+          "j_nonuniformity": 565108.1434373867,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.003275,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0878309703525093,
+            -0.4235939568765306,
+            -0.8459979086755137,
+            -0.20149498077633107,
+            0.03770239740898148,
+            0.02108247383612953,
+            0.0059759938169830235,
+            -0.011326069283816199,
+            -0.0016824607353659973,
+            0.00561798207578422,
+            0.0005354752781798636,
+            -0.0004327817211638225
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.24367903046519,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2942.714606842923,
+          "temperature_target_abs_error_c": 7.285393157077124,
+          "min_radius_mm": 0.0033256293287648314,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 55.186442958179605,
+          "radiation_ratio": 0.23831415319679128,
+          "life_ratio": 0.0013577324620924998,
+          "j_nonuniformity": 565108.1434373867,
+          "anchor_reaches_target": true
+        }
+      }
+    },
+    {
+      "order": 18,
+      "radius_floor_mm": 0.0033,
+      "estimate_candidates": 1843,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 5,
+        "within_voltage_and_temperature_tolerance": 5
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 65.67266623443673,
+          "max": 100.0,
+          "mean": 75.35546287638795
+        },
+        "raw_estimated_voltage_v": {
+          "min": 65.67266623443672,
+          "max": 100.76564818486402,
+          "mean": 75.3666926095008
+        },
+        "min_radius_mm": {
+          "min": 0.003303668066961462,
+          "max": 0.004254552696686138,
+          "mean": 0.003332891853711808
+        },
+        "near_floor_length_mm": {
+          "min": 0.6382978723404256,
+          "max": 3.1914893617021276,
+          "mean": 1.5672492401215803
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 12.0,
+          "mean": 4.678571428571429
+        },
+        "resistance_ohm": {
+          "min": 13.459877081057712,
+          "max": 55.68423201483111,
+          "mean": 30.38735428039712
+        },
+        "radiation_ratio": {
+          "min": 0.23596198760561393,
+          "max": 0.7378285020511033,
+          "mean": 0.26496721455370725
+        },
+        "j_nonuniformity": {
+          "min": 345279.6201192951,
+          "max": 572644.8311211857,
+          "mean": 522873.7275496889
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.0033,
+          "stage": "focused_inherited_scale_probe",
+          "scaled_coefficients_mm": [
+            2.0878445948427076,
+            -0.42359672110974467,
+            -0.8460034293763646,
+            -0.2014962956655293,
+            0.037702643442281705,
+            0.021082611413338708,
+            0.0059760328143301945,
+            -0.011326143193975659,
+            -0.0016824717145449268,
+            0.005618018736865894,
+            0.0005354787725133526,
+            -0.0004327845453533291
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.76564818486402,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2936.5595900008216,
+          "temperature_target_abs_error_c": 13.440409999178428,
+          "min_radius_mm": 0.0033041330687314267,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 55.68423201483111,
+          "radiation_ratio": 0.23596198760561393,
+          "life_ratio": 0.001433669884327771,
+          "j_nonuniformity": 572485.1156276119,
+          "anchor_reaches_target": true
+        },
+        "max_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.0033,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0878309703525093,
+            -0.4235939568765306,
+            -0.8459979086755137,
+            -0.20149498077633107,
+            0.03770239740898148,
+            0.02108247383612953,
+            0.0059759938169830235,
+            -0.011326069283816199,
+            -0.0016824607353659973,
+            0.00561798207578422,
+            0.0005354752781798636,
+            -0.0004327817211638225
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.24367903046519,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2942.714606842923,
+          "temperature_target_abs_error_c": 7.285393157077124,
+          "min_radius_mm": 0.0033256293287648314,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 55.186442958179605,
+          "radiation_ratio": 0.23831415319679128,
+          "life_ratio": 0.0013577324620924998,
+          "j_nonuniformity": 565108.1434373867,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 18,
+          "radius_floor_mm": 0.0033,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0878309703525093,
+            -0.4235939568765306,
+            -0.8459979086755137,
+            -0.20149498077633107,
+            0.03770239740898148,
+            0.02108247383612953,
+            0.0059759938169830235,
+            -0.011326069283816199,
+            -0.0016824607353659973,
+            0.00561798207578422,
+            0.0005354752781798636,
+            -0.0004327817211638225
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.24367903046519,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2942.714606842923,
+          "temperature_target_abs_error_c": 7.285393157077124,
+          "min_radius_mm": 0.0033256293287648314,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 55.186442958179605,
+          "radiation_ratio": 0.23831415319679128,
+          "life_ratio": 0.0013577324620924998,
+          "j_nonuniformity": 565108.1434373867,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.0033,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0878309703525093,
+            -0.4235939568765306,
+            -0.8459979086755137,
+            -0.20149498077633107,
+            0.03770239740898148,
+            0.02108247383612953,
+            0.0059759938169830235,
+            -0.011326069283816199,
+            -0.0016824607353659973,
+            0.00561798207578422,
+            0.0005354752781798636,
+            -0.0004327817211638225
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.24367903046519,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2942.714606842923,
+          "temperature_target_abs_error_c": 7.285393157077124,
+          "min_radius_mm": 0.0033256293287648314,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 55.186442958179605,
+          "radiation_ratio": 0.23831415319679128,
+          "life_ratio": 0.0013577324620924998,
+          "j_nonuniformity": 565108.1434373867,
+          "anchor_reaches_target": true
+        }
+      }
+    },
+    {
+      "order": 18,
+      "radius_floor_mm": 0.003325,
+      "estimate_candidates": 1844,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 5,
+        "within_voltage_and_temperature_tolerance": 5
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 66.44432714712967,
+          "max": 100.0,
+          "mean": 74.84648889227181
+        },
+        "raw_estimated_voltage_v": {
+          "min": 66.44432714712967,
+          "max": 100.15840237924172,
+          "mean": 74.84790319922932
+        },
+        "min_radius_mm": {
+          "min": 0.0033286262589107083,
+          "max": 0.004583380302159671,
+          "mean": 0.0033659444447348076
+        },
+        "near_floor_length_mm": {
+          "min": 0.6382978723404256,
+          "max": 3.1914893617021276,
+          "mean": 1.5729483282674772
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 11.0,
+          "mean": 4.607142857142857
+        },
+        "resistance_ohm": {
+          "min": 13.369017220769415,
+          "max": 55.10530135877172,
+          "mean": 30.154938811367618
+        },
+        "radiation_ratio": {
+          "min": 0.23870174749396283,
+          "max": 0.738358224686837,
+          "mean": 0.26096753432949843
+        },
+        "j_nonuniformity": {
+          "min": 296490.4375909994,
+          "max": 564004.7220645972,
+          "mean": 521351.5058937371
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.003325,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0878287298823834,
+            -0.4235935023140592,
+            -0.845997000827576,
+            -0.20149476455026138,
+            0.037702356950200924,
+            0.021082451212337913,
+            0.005975987404090501,
+            -0.011326057129709745,
+            -0.0016824589299023038,
+            0.005617976047077305,
+            0.0005354747035565435,
+            -0.00043278125674187887
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.15840237924172,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2943.724468829857,
+          "temperature_target_abs_error_c": 6.27553117014304,
+          "min_radius_mm": 0.003329164256769439,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 55.10530135877172,
+          "radiation_ratio": 0.23870174749396283,
+          "life_ratio": 0.001345691016548561,
+          "j_nonuniformity": 563908.7075190255,
+          "anchor_reaches_target": true
+        },
+        "max_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.003325,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0878287298823834,
+            -0.4235935023140592,
+            -0.845997000827576,
+            -0.20149476455026138,
+            0.037702356950200924,
+            0.021082451212337913,
+            0.005975987404090501,
+            -0.011326057129709745,
+            -0.0016824589299023038,
+            0.005617976047077305,
+            0.0005354747035565435,
+            -0.00043278125674187887
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.15840237924172,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2943.724468829857,
+          "temperature_target_abs_error_c": 6.27553117014304,
+          "min_radius_mm": 0.003329164256769439,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 55.10530135877172,
+          "radiation_ratio": 0.23870174749396283,
+          "life_ratio": 0.001345691016548561,
+          "j_nonuniformity": 563908.7075190255,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 18,
+          "radius_floor_mm": 0.003325,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685295638094785,
+            -0.46838754221773715,
+            -0.8932453506308294,
+            -0.20864110975866246,
+            0.042572286984450806,
+            0.012836021572073301,
+            0.01336630560562188,
+            0.007305146525941971,
+            0.0009786712090704257,
+            0.001055674301722722,
+            0.0,
+            0.0
+          ],
+          "applied_voltage_v": 98.83701040047704,
+          "raw_estimated_voltage_v": 98.83701040047704,
+          "voltage_error_v": 1.1629895995229589,
+          "max_temp_c": 2944.7753723929786,
+          "temperature_target_abs_error_c": 5.224627607021375,
+          "min_radius_mm": 0.003330367039198227,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 52.040766888423136,
+          "radiation_ratio": 0.24614930674857569,
+          "life_ratio": 0.0014243569920217567,
+          "j_nonuniformity": 532750.142155428,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.003325,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0878287298823834,
+            -0.4235935023140592,
+            -0.845997000827576,
+            -0.20149476455026138,
+            0.037702356950200924,
+            0.021082451212337913,
+            0.005975987404090501,
+            -0.011326057129709745,
+            -0.0016824589299023038,
+            0.005617976047077305,
+            0.0005354747035565435,
+            -0.00043278125674187887
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.15840237924172,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2943.724468829857,
+          "temperature_target_abs_error_c": 6.27553117014304,
+          "min_radius_mm": 0.003329164256769439,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 55.10530135877172,
+          "radiation_ratio": 0.23870174749396283,
+          "life_ratio": 0.001345691016548561,
+          "j_nonuniformity": 563908.7075190255,
+          "anchor_reaches_target": true
+        }
+      }
+    },
+    {
+      "order": 18,
+      "radius_floor_mm": 0.00335,
+      "estimate_candidates": 1843,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 3,
+        "within_voltage_and_temperature_tolerance": 3
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 67.10945067352274,
+          "max": 99.55899621312605,
+          "mean": 76.98366057660226
+        },
+        "raw_estimated_voltage_v": {
+          "min": 67.10945067352274,
+          "max": 99.55899621312605,
+          "mean": 76.98366057660226
+        },
+        "min_radius_mm": {
+          "min": 0.00335364162276926,
+          "max": 0.00444512586966957,
+          "mean": 0.0033877183401231784
+        },
+        "near_floor_length_mm": {
+          "min": 0.6382978723404256,
+          "max": 3.1914893617021276,
+          "mean": 1.7154255319148934
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 11.0,
+          "mean": 4.580357142857143
+        },
+        "resistance_ohm": {
+          "min": 12.914998918204915,
+          "max": 54.42812348987194,
+          "mean": 31.77241519871612
+        },
+        "radiation_ratio": {
+          "min": 0.23904289419933944,
+          "max": 0.7398374168188634,
+          "mean": 0.26421675744455664
+        },
+        "j_nonuniformity": {
+          "min": 312718.72775555967,
+          "max": 555707.0846326123,
+          "mean": 514581.2730939118
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.00335,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.08781286483332,
+            -0.42359028350036965,
+            -0.8459905722428298,
+            -0.2014932334264293,
+            0.037702070456517675,
+            0.021082291010441047,
+            0.005975941993596809,
+            -0.011325971064962437,
+            -0.0016824461451881707,
+            0.005617933357049934,
+            0.0005354706345769752,
+            -0.00043277796811203403
+          ],
+          "applied_voltage_v": 99.55899621312605,
+          "raw_estimated_voltage_v": 99.55899621312605,
+          "voltage_error_v": 0.44100378687394937,
+          "max_temp_c": 2945.603290258999,
+          "temperature_target_abs_error_c": 4.396709741000905,
+          "min_radius_mm": 0.0033541954429571227,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 54.42812348987194,
+          "radiation_ratio": 0.23969032319412165,
+          "life_ratio": 0.0013309123233513937,
+          "j_nonuniformity": 555523.5908837664,
+          "anchor_reaches_target": true
+        },
+        "max_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.00335,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.08781286483332,
+            -0.42359028350036965,
+            -0.8459905722428298,
+            -0.2014932334264293,
+            0.037702070456517675,
+            0.021082291010441047,
+            0.005975941993596809,
+            -0.011325971064962437,
+            -0.0016824461451881707,
+            0.005617933357049934,
+            0.0005354706345769752,
+            -0.00043277796811203403
+          ],
+          "applied_voltage_v": 99.55899621312605,
+          "raw_estimated_voltage_v": 99.55899621312605,
+          "voltage_error_v": 0.44100378687394937,
+          "max_temp_c": 2945.603290258999,
+          "temperature_target_abs_error_c": 4.396709741000905,
+          "min_radius_mm": 0.0033541954429571227,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 54.42812348987194,
+          "radiation_ratio": 0.23969032319412165,
+          "life_ratio": 0.0013309123233513937,
+          "j_nonuniformity": 555523.5908837664,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 18,
+          "radius_floor_mm": 0.00335,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685138946302803,
+            -0.46838399416676335,
+            -0.8932385842680411,
+            -0.2086395292954222,
+            0.042571964497982485,
+            0.012835924338789464,
+            0.013366204355419117,
+            0.007305091189217764,
+            0.0009786637956039615,
+            0.001055666304955309,
+            0.0,
+            0.0
+          ],
+          "applied_voltage_v": 98.26230630854229,
+          "raw_estimated_voltage_v": 98.26230630854229,
+          "voltage_error_v": 1.7376936914577072,
+          "max_temp_c": 2944.7756379706425,
+          "temperature_target_abs_error_c": 5.224362029357508,
+          "min_radius_mm": 0.003355407258692683,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 51.38843540576124,
+          "radiation_ratio": 0.2464869748372113,
+          "life_ratio": 0.0014345471378771192,
+          "j_nonuniformity": 525045.3661588681,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.00335,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.08781286483332,
+            -0.42359028350036965,
+            -0.8459905722428298,
+            -0.2014932334264293,
+            0.037702070456517675,
+            0.021082291010441047,
+            0.005975941993596809,
+            -0.011325971064962437,
+            -0.0016824461451881707,
+            0.005617933357049934,
+            0.0005354706345769752,
+            -0.00043277796811203403
+          ],
+          "applied_voltage_v": 99.55899621312605,
+          "raw_estimated_voltage_v": 99.55899621312605,
+          "voltage_error_v": 0.44100378687394937,
+          "max_temp_c": 2945.603290258999,
+          "temperature_target_abs_error_c": 4.396709741000905,
+          "min_radius_mm": 0.0033541954429571227,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 54.42812348987194,
+          "radiation_ratio": 0.23969032319412165,
+          "life_ratio": 0.0013309123233513937,
+          "j_nonuniformity": 555523.5908837664,
+          "anchor_reaches_target": true
+        }
+      }
+    },
+    {
+      "order": 18,
+      "radius_floor_mm": 0.003375,
+      "estimate_candidates": 1845,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 3,
+        "within_voltage_and_temperature_tolerance": 3
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 65.66050055299303,
+          "max": 99.06078557535382,
+          "mean": 75.69357986560034
+        },
+        "raw_estimated_voltage_v": {
+          "min": 65.66050055299303,
+          "max": 99.06078557535382,
+          "mean": 75.69357986560034
+        },
+        "min_radius_mm": {
+          "min": 0.0033783173798295407,
+          "max": 0.0049564056033811026,
+          "mean": 0.003401107547922238
+        },
+        "near_floor_length_mm": {
+          "min": 0.6382978723404256,
+          "max": 3.1914893617021276,
+          "mean": 1.6698328267477203
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 12.0,
+          "mean": 4.696428571428571
+        },
+        "resistance_ohm": {
+          "min": 12.843745610733546,
+          "max": 54.28810194948576,
+          "mean": 30.943783770027267
+        },
+        "radiation_ratio": {
+          "min": 0.2388515219386183,
+          "max": 0.739407404395065,
+          "mean": 0.26186677173486006
+        },
+        "j_nonuniformity": {
+          "min": 244394.50044964175,
+          "max": 547417.9891424744,
+          "mean": 512021.52708612144
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.003375,
+          "stage": "current_best_micro_mutation",
+          "scaled_coefficients_mm": [
+            2.0861485005525604,
+            -0.42481366448898294,
+            -0.8434221623680673,
+            -0.20189758146847442,
+            0.0384279730476736,
+            0.021229032552883005,
+            0.003559623806632148,
+            -0.011503275004124172,
+            -0.0034474308846803975,
+            0.002383613053497118,
+            0.0005994943624387363,
+            0.0007702770219643701
+          ],
+          "applied_voltage_v": 99.06078557535382,
+          "raw_estimated_voltage_v": 99.06078557535382,
+          "voltage_error_v": 0.9392144246461811,
+          "max_temp_c": 2945.5944187456544,
+          "temperature_target_abs_error_c": 4.405581254345634,
+          "min_radius_mm": 0.00337926237726197,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 54.28810194948576,
+          "radiation_ratio": 0.2388515219386183,
+          "life_ratio": 0.001340975920015218,
+          "j_nonuniformity": 547312.538388913,
+          "anchor_reaches_target": true
+        },
+        "max_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.003375,
+          "stage": "current_best_micro_mutation",
+          "scaled_coefficients_mm": [
+            2.0861485005525604,
+            -0.42481366448898294,
+            -0.8434221623680673,
+            -0.20189758146847442,
+            0.0384279730476736,
+            0.021229032552883005,
+            0.003559623806632148,
+            -0.011503275004124172,
+            -0.0034474308846803975,
+            0.002383613053497118,
+            0.0005994943624387363,
+            0.0007702770219643701
+          ],
+          "applied_voltage_v": 99.06078557535382,
+          "raw_estimated_voltage_v": 99.06078557535382,
+          "voltage_error_v": 0.9392144246461811,
+          "max_temp_c": 2945.5944187456544,
+          "temperature_target_abs_error_c": 4.405581254345634,
+          "min_radius_mm": 0.00337926237726197,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 54.28810194948576,
+          "radiation_ratio": 0.2388515219386183,
+          "life_ratio": 0.001340975920015218,
+          "j_nonuniformity": 547312.538388913,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 18,
+          "radius_floor_mm": 0.003375,
+          "stage": "current_best_micro_mutation",
+          "scaled_coefficients_mm": [
+            2.0861485005525604,
+            -0.42481366448898294,
+            -0.8434221623680673,
+            -0.20189758146847442,
+            0.0384279730476736,
+            0.021229032552883005,
+            0.003559623806632148,
+            -0.011503275004124172,
+            -0.0034474308846803975,
+            0.002383613053497118,
+            0.0005994943624387363,
+            0.0007702770219643701
+          ],
+          "applied_voltage_v": 99.06078557535382,
+          "raw_estimated_voltage_v": 99.06078557535382,
+          "voltage_error_v": 0.9392144246461811,
+          "max_temp_c": 2945.5944187456544,
+          "temperature_target_abs_error_c": 4.405581254345634,
+          "min_radius_mm": 0.00337926237726197,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 54.28810194948576,
+          "radiation_ratio": 0.2388515219386183,
+          "life_ratio": 0.001340975920015218,
+          "j_nonuniformity": 547312.538388913,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.003375,
+          "stage": "current_best_micro_mutation",
+          "scaled_coefficients_mm": [
+            2.0861485005525604,
+            -0.42481366448898294,
+            -0.8434221623680673,
+            -0.20189758146847442,
+            0.0384279730476736,
+            0.021229032552883005,
+            0.003559623806632148,
+            -0.011503275004124172,
+            -0.0034474308846803975,
+            0.002383613053497118,
+            0.0005994943624387363,
+            0.0007702770219643701
+          ],
+          "applied_voltage_v": 99.06078557535382,
+          "raw_estimated_voltage_v": 99.06078557535382,
+          "voltage_error_v": 0.9392144246461811,
+          "max_temp_c": 2945.5944187456544,
+          "temperature_target_abs_error_c": 4.405581254345634,
+          "min_radius_mm": 0.00337926237726197,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 54.28810194948576,
+          "radiation_ratio": 0.2388515219386183,
+          "life_ratio": 0.001340975920015218,
+          "j_nonuniformity": 547312.538388913,
+          "anchor_reaches_target": true
+        }
+      }
+    },
+    {
+      "order": 18,
+      "radius_floor_mm": 0.0034,
+      "estimate_candidates": 1843,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 2,
+        "within_voltage_and_temperature_tolerance": 2
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 64.00926197367284,
+          "max": 100.0,
+          "mean": 74.08435171449024
+        },
+        "raw_estimated_voltage_v": {
+          "min": 64.00926197367284,
+          "max": 101.72341275094986,
+          "mean": 74.09973932833802
+        },
+        "min_radius_mm": {
+          "min": 0.003403717772665651,
+          "max": 0.004421296554540985,
+          "mean": 0.003434047602408031
+        },
+        "near_floor_length_mm": {
+          "min": 0.6382978723404256,
+          "max": 3.1914893617021276,
+          "mean": 1.6014437689969603
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 12.0,
+          "mean": 4.625
+        },
+        "resistance_ohm": {
+          "min": 12.811208441305062,
+          "max": 55.63544092655968,
+          "mean": 29.544246186834886
+        },
+        "radiation_ratio": {
+          "min": 0.23507550518738707,
+          "max": 0.7399263756246397,
+          "mean": 0.261728927440739
+        },
+        "j_nonuniformity": {
+          "min": 314167.0216828768,
+          "max": 539388.8021125529,
+          "mean": 500904.17436267954
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.0034,
+          "stage": "focused_seed_micro_mutation",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "max_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.0034,
+          "stage": "focused_seed_micro_mutation",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 18,
+          "radius_floor_mm": 0.0034,
+          "stage": "focused_seed_micro_mutation",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.0034,
+          "stage": "focused_seed_micro_mutation",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        }
+      }
+    },
+    {
+      "order": 18,
+      "radius_floor_mm": 0.003425,
+      "estimate_candidates": 1842,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 0,
+        "within_voltage_and_temperature_tolerance": 0
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 63.798266168310626,
+          "max": 97.80627660509211,
+          "mean": 74.90315242309573
+        },
+        "raw_estimated_voltage_v": {
+          "min": 63.798266168310626,
+          "max": 97.80627660509211,
+          "mean": 74.90315242309573
+        },
+        "min_radius_mm": {
+          "min": 0.0034288540426964044,
+          "max": 0.004536651661264573,
+          "mean": 0.003458156719350331
+        },
+        "near_floor_length_mm": {
+          "min": 0.6382978723404256,
+          "max": 3.1914893617021276,
+          "mean": 1.692629179331307
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 11.0,
+          "mean": 4.669642857142857
+        },
+        "resistance_ohm": {
+          "min": 10.799002404130544,
+          "max": 52.362584666884686,
+          "mean": 29.97637829018853
+        },
+        "radiation_ratio": {
+          "min": 0.2393663967317348,
+          "max": 0.7468975162250812,
+          "mean": 0.2662583990387645
+        },
+        "j_nonuniformity": {
+          "min": 303674.0763228797,
+          "max": 531595.386121436,
+          "mean": 489757.05284020014
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.003425,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0877652691536928,
+            -0.4235806269512764,
+            -0.8459712862728453,
+            -0.20148864000354796,
+            0.037701210965853084,
+            0.021081810399374006,
+            0.005975805760591739,
+            -0.01132571286783215,
+            -0.001682407790616712,
+            0.0056178052855351285,
+            0.0005354584275017135,
+            -0.00043276810211213194
+          ],
+          "applied_voltage_v": 97.80627660509211,
+          "raw_estimated_voltage_v": 97.80627660509211,
+          "voltage_error_v": 2.1937233949078916,
+          "max_temp_c": 2945.607387146994,
+          "temperature_target_abs_error_c": 4.392612853006085,
+          "min_radius_mm": 0.003429288990420785,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 52.362584666884686,
+          "radiation_ratio": 0.24076373449859131,
+          "life_ratio": 0.0013606537589605156,
+          "j_nonuniformity": 531460.5465228468,
+          "anchor_reaches_target": false
+        },
+        "max_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.003425,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0877652691536928,
+            -0.4235806269512764,
+            -0.8459712862728453,
+            -0.20148864000354796,
+            0.037701210965853084,
+            0.021081810399374006,
+            0.005975805760591739,
+            -0.01132571286783215,
+            -0.001682407790616712,
+            0.0056178052855351285,
+            0.0005354584275017135,
+            -0.00043276810211213194
+          ],
+          "applied_voltage_v": 97.80627660509211,
+          "raw_estimated_voltage_v": 97.80627660509211,
+          "voltage_error_v": 2.1937233949078916,
+          "max_temp_c": 2945.607387146994,
+          "temperature_target_abs_error_c": 4.392612853006085,
+          "min_radius_mm": 0.003429288990420785,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 52.362584666884686,
+          "radiation_ratio": 0.24076373449859131,
+          "life_ratio": 0.0013606537589605156,
+          "j_nonuniformity": 531460.5465228468,
+          "anchor_reaches_target": false
+        },
+        "best_anchor_within_voltage_and_temperature": null,
+        "closest_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.003425,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0877652691536928,
+            -0.4235806269512764,
+            -0.8459712862728453,
+            -0.20148864000354796,
+            0.037701210965853084,
+            0.021081810399374006,
+            0.005975805760591739,
+            -0.01132571286783215,
+            -0.001682407790616712,
+            0.0056178052855351285,
+            0.0005354584275017135,
+            -0.00043276810211213194
+          ],
+          "applied_voltage_v": 97.80627660509211,
+          "raw_estimated_voltage_v": 97.80627660509211,
+          "voltage_error_v": 2.1937233949078916,
+          "max_temp_c": 2945.607387146994,
+          "temperature_target_abs_error_c": 4.392612853006085,
+          "min_radius_mm": 0.003429288990420785,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 52.362584666884686,
+          "radiation_ratio": 0.24076373449859131,
+          "life_ratio": 0.0013606537589605156,
+          "j_nonuniformity": 531460.5465228468,
+          "anchor_reaches_target": false
+        }
+      }
+    },
+    {
+      "order": 18,
+      "radius_floor_mm": 0.00345,
+      "estimate_candidates": 1844,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 0,
+        "within_voltage_and_temperature_tolerance": 0
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 64.83503470442596,
+          "max": 97.23671143007624,
+          "mean": 74.08473312120246
+        },
+        "raw_estimated_voltage_v": {
+          "min": 64.83503470442595,
+          "max": 97.23671143007624,
+          "mean": 74.08473312120246
+        },
+        "min_radius_mm": {
+          "min": 0.003453793978978106,
+          "max": 0.004900105088171299,
+          "mean": 0.003486023022539314
+        },
+        "near_floor_length_mm": {
+          "min": 0.6382978723404256,
+          "max": 3.1914893617021276,
+          "mean": 1.6869300911854102
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 11.0,
+          "mean": 4.669642857142857
+        },
+        "resistance_ohm": {
+          "min": 11.37962335330988,
+          "max": 51.70070678470387,
+          "mean": 29.37797504643708
+        },
+        "radiation_ratio": {
+          "min": 0.24006517660652077,
+          "max": 0.7437435090109166,
+          "mean": 0.2660910695068552
+        },
+        "j_nonuniformity": {
+          "min": 251087.88299746736,
+          "max": 523918.0896495433,
+          "mean": 484262.7869956324
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.00345,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0877494037496707,
+            -0.4235774080655703,
+            -0.8459648575442683,
+            -0.20148710884545912,
+            0.03770092446575993,
+            0.021081650193892843,
+            0.00597576034908205,
+            -0.011325626801159262,
+            -0.0016823950056165386,
+            0.005617762594552627,
+            0.0005354543584311074,
+            -0.00043276481340870853
+          ],
+          "applied_voltage_v": 97.23671143007624,
+          "raw_estimated_voltage_v": 97.23671143007624,
+          "voltage_error_v": 2.763288569923759,
+          "max_temp_c": 2945.607856243963,
+          "temperature_target_abs_error_c": 4.392143756037058,
+          "min_radius_mm": 0.0034543201692098994,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 51.70070678470387,
+          "radiation_ratio": 0.24111720347327176,
+          "life_ratio": 0.0013705791490329928,
+          "j_nonuniformity": 523786.1510324816,
+          "anchor_reaches_target": false
+        },
+        "max_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.00345,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0877494037496707,
+            -0.4235774080655703,
+            -0.8459648575442683,
+            -0.20148710884545912,
+            0.03770092446575993,
+            0.021081650193892843,
+            0.00597576034908205,
+            -0.011325626801159262,
+            -0.0016823950056165386,
+            0.005617762594552627,
+            0.0005354543584311074,
+            -0.00043276481340870853
+          ],
+          "applied_voltage_v": 97.23671143007624,
+          "raw_estimated_voltage_v": 97.23671143007624,
+          "voltage_error_v": 2.763288569923759,
+          "max_temp_c": 2945.607856243963,
+          "temperature_target_abs_error_c": 4.392143756037058,
+          "min_radius_mm": 0.0034543201692098994,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 51.70070678470387,
+          "radiation_ratio": 0.24111720347327176,
+          "life_ratio": 0.0013705791490329928,
+          "j_nonuniformity": 523786.1510324816,
+          "anchor_reaches_target": false
+        },
+        "best_anchor_within_voltage_and_temperature": null,
+        "closest_applied_voltage": {
+          "order": 18,
+          "radius_floor_mm": 0.00345,
+          "stage": "warm_start_padded",
+          "scaled_coefficients_mm": [
+            2.0877494037496707,
+            -0.4235774080655703,
+            -0.8459648575442683,
+            -0.20148710884545912,
+            0.03770092446575993,
+            0.021081650193892843,
+            0.00597576034908205,
+            -0.011325626801159262,
+            -0.0016823950056165386,
+            0.005617762594552627,
+            0.0005354543584311074,
+            -0.00043276481340870853
+          ],
+          "applied_voltage_v": 97.23671143007624,
+          "raw_estimated_voltage_v": 97.23671143007624,
+          "voltage_error_v": 2.763288569923759,
+          "max_temp_c": 2945.607856243963,
+          "temperature_target_abs_error_c": 4.392143756037058,
+          "min_radius_mm": 0.0034543201692098994,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 5,
+          "resistance_ohm": 51.70070678470387,
+          "radiation_ratio": 0.24111720347327176,
+          "life_ratio": 0.0013705791490329928,
+          "j_nonuniformity": 523786.1510324816,
+          "anchor_reaches_target": false
+        }
+      }
+    },
+    {
+      "order": 20,
+      "radius_floor_mm": 0.00325,
+      "estimate_candidates": 3743,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 34,
+        "within_voltage_and_temperature_tolerance": 32
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 82.05029448272278,
+          "max": 100.0,
+          "mean": 91.09136471828583
+        },
+        "raw_estimated_voltage_v": {
+          "min": 82.05029448272278,
+          "max": 105.60829426537447,
+          "mean": 91.33000061609005
+        },
+        "min_radius_mm": {
+          "min": 0.003253566051825109,
+          "max": 0.0039510385521482816,
+          "mean": 0.003293174771740335
+        },
+        "near_floor_length_mm": {
+          "min": 1.2765957446808511,
+          "max": 3.1914893617021276,
+          "mean": 2.5873860182370825
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 6.0,
+          "mean": 4.767857142857143
+        },
+        "resistance_ohm": {
+          "min": 24.97745684152661,
+          "max": 59.34828356191205,
+          "mean": 45.48898197309063
+        },
+        "radiation_ratio": {
+          "min": 0.21883927814567303,
+          "max": 0.5402478859200279,
+          "mean": 0.24523751555043186
+        },
+        "j_nonuniformity": {
+          "min": 382105.91501680296,
+          "max": 590267.8720276216,
+          "mean": 556336.8173042852
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.00325,
+          "stage": "focused_inherited_scale_probe",
+          "scaled_coefficients_mm": [
+            2.068616968148924,
+            -0.4682758784278955,
+            -0.893279547750951,
+            -0.2088924818938332,
+            0.04347649749726933,
+            0.01295315139552762,
+            0.012177302624996665,
+            0.007712289754673004,
+            0.0017270490601781815,
+            0.0002726864884158799,
+            -0.0010840800898907423,
+            0.000144057953174995
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 105.60829426537447,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2881.458052326758,
+          "temperature_target_abs_error_c": 68.5419476732418,
+          "min_radius_mm": 0.003255252723391516,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 59.34828356191205,
+          "radiation_ratio": 0.21883927814567303,
+          "life_ratio": 0.0024656091564050557,
+          "j_nonuniformity": 589401.5167771853,
+          "anchor_reaches_target": false
+        },
+        "max_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.00325,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 20,
+          "radius_floor_mm": 0.00325,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.00325,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        }
+      }
+    },
+    {
+      "order": 20,
+      "radius_floor_mm": 0.003275,
+      "estimate_candidates": 3721,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 26,
+        "within_voltage_and_temperature_tolerance": 25
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 80.36435177599827,
+          "max": 100.0,
+          "mean": 89.93914620562121
+        },
+        "raw_estimated_voltage_v": {
+          "min": 80.36435177599827,
+          "max": 104.93864370251426,
+          "mean": 90.07550456606053
+        },
+        "min_radius_mm": {
+          "min": 0.0032785508120131692,
+          "max": 0.004066968702300172,
+          "mean": 0.0033173615476189693
+        },
+        "near_floor_length_mm": {
+          "min": 1.2765957446808511,
+          "max": 3.1914893617021276,
+          "mean": 2.5189969604863225
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 6.0,
+          "mean": 4.6875
+        },
+        "resistance_ohm": {
+          "min": 24.62875273499911,
+          "max": 58.70103464384059,
+          "mean": 44.26036580261988
+        },
+        "radiation_ratio": {
+          "min": 0.2215182682371434,
+          "max": 0.5407671286921489,
+          "mean": 0.24602721799419447
+        },
+        "j_nonuniformity": {
+          "min": 369904.2614934276,
+          "max": 581310.214089599,
+          "mean": 549359.0786638418
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.003275,
+          "stage": "focused_inherited_scale_probe",
+          "scaled_coefficients_mm": [
+            2.0686012991916036,
+            -0.46827233142288377,
+            -0.8932727815108377,
+            -0.20889089961570545,
+            0.043476168179955296,
+            0.012953053280516718,
+            0.012177210386734074,
+            0.007712231337121148,
+            0.0017270359784629916,
+            0.00027268442292332395,
+            -0.0010840718784118062,
+            0.00014405686199284057
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 104.93864370251426,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2888.8718424137237,
+          "temperature_target_abs_error_c": 61.1281575862763,
+          "min_radius_mm": 0.0032802929977377967,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 58.70103464384059,
+          "radiation_ratio": 0.2215182682371434,
+          "life_ratio": 0.0023029185364061193,
+          "j_nonuniformity": 580440.4459816384,
+          "anchor_reaches_target": false
+        },
+        "max_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.003275,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 20,
+          "radius_floor_mm": 0.003275,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.003275,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        }
+      }
+    },
+    {
+      "order": 20,
+      "radius_floor_mm": 0.0033,
+      "estimate_candidates": 3737,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 24,
+        "within_voltage_and_temperature_tolerance": 23
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 79.64947828401604,
+          "max": 100.0,
+          "mean": 89.36015421026984
+        },
+        "raw_estimated_voltage_v": {
+          "min": 79.64947828401604,
+          "max": 104.27812061417374,
+          "mean": 89.4671533467557
+        },
+        "min_radius_mm": {
+          "min": 0.0033036206778533418,
+          "max": 0.004066968702300172,
+          "mean": 0.003341108460323396
+        },
+        "near_floor_length_mm": {
+          "min": 1.2765957446808511,
+          "max": 3.1914893617021276,
+          "mean": 2.5075987841945286
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 6.0,
+          "mean": 4.803571428571429
+        },
+        "resistance_ohm": {
+          "min": 24.287368385370964,
+          "max": 58.06557217173257,
+          "mean": 43.596119439418736
+        },
+        "radiation_ratio": {
+          "min": 0.2242084953645411,
+          "max": 0.5412832028939782,
+          "mean": 0.24670441429204787
+        },
+        "j_nonuniformity": {
+          "min": 368714.28757375403,
+          "max": 572569.7272754573,
+          "mean": 541505.5453195366
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.0033,
+          "stage": "focused_inherited_scale_probe",
+          "scaled_coefficients_mm": [
+            2.068585630145612,
+            -0.4682687843977994,
+            -0.8932660152324339,
+            -0.20888931732862354,
+            0.04347583886077763,
+            0.01295295516495058,
+            0.0121771181479495,
+            0.007712172919238702,
+            0.0017270228966737716,
+            0.00027268235741907925,
+            -0.0010840636668864013,
+            0.0001440557708045111
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 104.27812061417374,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2896.2491524300067,
+          "temperature_target_abs_error_c": 53.75084756999331,
+          "min_radius_mm": 0.0033053332700821543,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 58.06557217173257,
+          "radiation_ratio": 0.2242084953645411,
+          "life_ratio": 0.00215240011550112,
+          "j_nonuniformity": 571682.1946201741,
+          "anchor_reaches_target": false
+        },
+        "max_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.0033,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 20,
+          "radius_floor_mm": 0.0033,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.0033,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        }
+      }
+    },
+    {
+      "order": 20,
+      "radius_floor_mm": 0.003325,
+      "estimate_candidates": 3735,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 18,
+        "within_voltage_and_temperature_tolerance": 17
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 78.830925657254,
+          "max": 100.0,
+          "mean": 87.13700884889661
+        },
+        "raw_estimated_voltage_v": {
+          "min": 78.830925657254,
+          "max": 103.62647488797828,
+          "mean": 87.2158913969208
+        },
+        "min_radius_mm": {
+          "min": 0.0033286479881845556,
+          "max": 0.004066968702300172,
+          "mean": 0.003365193036363091
+        },
+        "near_floor_length_mm": {
+          "min": 1.2765957446808511,
+          "max": 3.1914893617021276,
+          "mean": 2.376519756838906
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 6.0,
+          "mean": 4.705357142857143
+        },
+        "resistance_ohm": {
+          "min": 23.953091109696047,
+          "max": 57.44154692524303,
+          "mean": 41.369910965824715
+        },
+        "radiation_ratio": {
+          "min": 0.22690909049374572,
+          "max": 0.5417955944532654,
+          "mean": 0.24771723933457276
+        },
+        "j_nonuniformity": {
+          "min": 369904.2614934276,
+          "max": 563984.0338207694,
+          "mean": 533182.7750192165
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.003325,
+          "stage": "focused_inherited_scale_probe",
+          "scaled_coefficients_mm": [
+            2.068569961010949,
+            -0.4682652373526425,
+            -0.8932592489157398,
+            -0.20888773503258748,
+            0.043475509539736355,
+            0.012952857048829204,
+            0.012177025908642952,
+            0.007712114501025672,
+            0.001727009814810522,
+            0.00027268029190314594,
+            -0.0010840554553145272,
+            0.0001440546796100066
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 103.62647488797828,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2903.5881557513053,
+          "temperature_target_abs_error_c": 46.411844248694706,
+          "min_radius_mm": 0.0033303735404233725,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 57.44154692524303,
+          "radiation_ratio": 0.22690909049374572,
+          "life_ratio": 0.002013087330775993,
+          "j_nonuniformity": 563120.687891818,
+          "anchor_reaches_target": false
+        },
+        "max_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.003325,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 20,
+          "radius_floor_mm": 0.003325,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.003325,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        }
+      }
+    },
+    {
+      "order": 20,
+      "radius_floor_mm": 0.00335,
+      "estimate_candidates": 3732,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 13,
+        "within_voltage_and_temperature_tolerance": 13
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 77.61784924015261,
+          "max": 100.0,
+          "mean": 86.25105939850684
+        },
+        "raw_estimated_voltage_v": {
+          "min": 77.61784924015261,
+          "max": 102.98363205674003,
+          "mean": 86.31092977046485
+        },
+        "min_radius_mm": {
+          "min": 0.0033535089060759073,
+          "max": 0.004066968702300172,
+          "mean": 0.0034028142241407716
+        },
+        "near_floor_length_mm": {
+          "min": 1.2765957446808511,
+          "max": 3.1914893617021276,
+          "mean": 2.3651215805471133
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 6.0,
+          "mean": 4.580357142857143
+        },
+        "resistance_ohm": {
+          "min": 20.44706024955874,
+          "max": 56.82870358651607,
+          "mean": 40.15930569619676
+        },
+        "radiation_ratio": {
+          "min": 0.22962053756325965,
+          "max": 0.5543035557083215,
+          "mean": 0.2538223412744762
+        },
+        "j_nonuniformity": {
+          "min": 350806.12230132456,
+          "max": 555751.0703209804,
+          "mean": 523466.62272296293
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.00335,
+          "stage": "focused_inherited_scale_probe",
+          "scaled_coefficients_mm": [
+            2.068554291787615,
+            -0.468261690287413,
+            -0.8932524825607554,
+            -0.20888615272759725,
+            0.043475180216831465,
+            0.012952758932152595,
+            0.012176933668814421,
+            0.007712056082482055,
+            0.0017269967328732427,
+            0.0002726782263755239,
+            -0.0010840472436961842,
+            0.0001440535884093271
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 102.98363205674003,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2910.8907694719023,
+          "temperature_target_abs_error_c": 39.10923052809767,
+          "min_radius_mm": 0.003355413808763177,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 56.82870358651607,
+          "radiation_ratio": 0.22962053756325965,
+          "life_ratio": 0.0018840221579048565,
+          "j_nonuniformity": 554750.0767421892,
+          "anchor_reaches_target": true
+        },
+        "max_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.00335,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 20,
+          "radius_floor_mm": 0.00335,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.00335,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        }
+      }
+    },
+    {
+      "order": 20,
+      "radius_floor_mm": 0.003375,
+      "estimate_candidates": 3738,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 7,
+        "within_voltage_and_temperature_tolerance": 7
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 77.15782884325829,
+          "max": 100.0,
+          "mean": 85.32824350047852
+        },
+        "raw_estimated_voltage_v": {
+          "min": 77.15782884325829,
+          "max": 102.3493258178875,
+          "mean": 85.37235657444249
+        },
+        "min_radius_mm": {
+          "min": 0.0033787026034784486,
+          "max": 0.004066968702300172,
+          "mean": 0.0034234047428489123
+        },
+        "near_floor_length_mm": {
+          "min": 1.2765957446808511,
+          "max": 3.1914893617021276,
+          "mean": 2.3024316109422496
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 6.0,
+          "mean": 4.5625
+        },
+        "resistance_ohm": {
+          "min": 20.546812439536595,
+          "max": 56.22676544532561,
+          "mean": 39.498399386327215
+        },
+        "radiation_ratio": {
+          "min": 0.23234281741331264,
+          "max": 0.5428103191090401,
+          "mean": 0.25087017357208463
+        },
+        "j_nonuniformity": {
+          "min": 350806.12230132456,
+          "max": 547361.8842509057,
+          "mean": 517538.56905766885
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.003375,
+          "stage": "focused_inherited_scale_probe",
+          "scaled_coefficients_mm": [
+            2.0685386224756104,
+            -0.46825814320211084,
+            -0.8932457161674807,
+            -0.20888457041365288,
+            0.04347485089206296,
+            0.01295266081492075,
+            0.012176841428463914,
+            0.007711997663607851,
+            0.0017269836508619337,
+            0.0002726761608362132,
+            -0.0010840390320313723,
+            0.00014405249720247254
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 102.3493258178875,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2918.157550812411,
+          "temperature_target_abs_error_c": 31.842449187588954,
+          "min_radius_mm": 0.0033804540750997517,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 56.22676544532561,
+          "radiation_ratio": 0.23234281741331264,
+          "life_ratio": 0.0017643628438902006,
+          "j_nonuniformity": 546564.7278728309,
+          "anchor_reaches_target": true
+        },
+        "max_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.003375,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 20,
+          "radius_floor_mm": 0.003375,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.003375,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        }
+      }
+    },
+    {
+      "order": 20,
+      "radius_floor_mm": 0.0034,
+      "estimate_candidates": 3739,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 6,
+        "within_voltage_and_temperature_tolerance": 6
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 77.06218834195607,
+          "max": 100.0,
+          "mean": 84.86081385503027
+        },
+        "raw_estimated_voltage_v": {
+          "min": 77.06218834195607,
+          "max": 101.72341275094986,
+          "mean": 84.87845669704423
+        },
+        "min_radius_mm": {
+          "min": 0.0034037299084415072,
+          "max": 0.004066968702300172,
+          "mean": 0.003446208382008888
+        },
+        "near_floor_length_mm": {
+          "min": 1.2765957446808511,
+          "max": 3.1914893617021276,
+          "mean": 2.3081306990881463
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 6.0,
+          "mean": 4.669642857142857
+        },
+        "resistance_ohm": {
+          "min": 22.99098829233811,
+          "max": 55.63544092655968,
+          "mean": 39.02542918301757
+        },
+        "radiation_ratio": {
+          "min": 0.23507550518738707,
+          "max": 0.5433127828052119,
+          "mean": 0.24935613519580338
+        },
+        "j_nonuniformity": {
+          "min": 350806.12230132456,
+          "max": 539371.165173915,
+          "mean": 507727.1226947618
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.0034,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "max_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.0034,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 20,
+          "radius_floor_mm": 0.0034,
+          "stage": "focused_seed_micro_mutation",
+          "scaled_coefficients_mm": [
+            2.0683314198744367,
+            -0.46767070871611516,
+            -0.8922414483553387,
+            -0.21034458454827865,
+            0.041734279059125814,
+            0.012173357925404582,
+            0.011576216754849848,
+            0.008629558063052848,
+            0.002443339590736036,
+            -0.0006272738200792925,
+            -0.0013430344150013405,
+            0.0006245778643031198
+          ],
+          "applied_voltage_v": 99.08849124360952,
+          "raw_estimated_voltage_v": 99.08849124360952,
+          "voltage_error_v": 0.9115087563904751,
+          "max_temp_c": 2944.779679729488,
+          "temperature_target_abs_error_c": 5.22032027051182,
+          "min_radius_mm": 0.0034055014940838836,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 53.0515834618627,
+          "radiation_ratio": 0.24278871594806925,
+          "life_ratio": 0.0013863008856926844,
+          "j_nonuniformity": 531739.6255719365,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.0034,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685229530749347,
+            -0.4682545960967362,
+            -0.8932389497359157,
+            -0.20888298809075437,
+            0.04347452156543084,
+            0.012952562697133671,
+            0.012176749187591427,
+            0.007711939244403061,
+            0.0017269705687765948,
+            0.00027267409528521384,
+            -0.0010840308203200915,
+            0.00014405140598944296
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.72341275094986,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2925.3879318665367,
+          "temperature_target_abs_error_c": 24.612068133463254,
+          "min_radius_mm": 0.003405494339434393,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.63544092655968,
+          "radiation_ratio": 0.23507550518738707,
+          "life_ratio": 0.0016533621689055445,
+          "j_nonuniformity": 538559.2142590206,
+          "anchor_reaches_target": true
+        }
+      }
+    },
+    {
+      "order": 20,
+      "radius_floor_mm": 0.003425,
+      "estimate_candidates": 3750,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 2,
+        "within_voltage_and_temperature_tolerance": 2
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 77.26293917063117,
+          "max": 100.0,
+          "mean": 84.14586124071558
+        },
+        "raw_estimated_voltage_v": {
+          "min": 77.26293917063117,
+          "max": 101.10570103208194,
+          "mean": 84.15573357135916
+        },
+        "min_radius_mm": {
+          "min": 0.003428213738327254,
+          "max": 0.004144263029082597,
+          "mean": 0.003471112146916638
+        },
+        "near_floor_length_mm": {
+          "min": 1.2765957446808511,
+          "max": 3.1914893617021276,
+          "mean": 2.291033434650456
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 6.0,
+          "mean": 4.526785714285714
+        },
+        "resistance_ohm": {
+          "min": 22.68324319400555,
+          "max": 55.054458337565265,
+          "mean": 38.39256175571692
+        },
+        "radiation_ratio": {
+          "min": 0.23781841404667534,
+          "max": 0.5438114536066833,
+          "mean": 0.24911658498378156
+        },
+        "j_nonuniformity": {
+          "min": 350806.12230132456,
+          "max": 531560.0945466267,
+          "mean": 500278.83112960577
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.003425,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685072835855878,
+            -0.4682510489712889,
+            -0.8932321832660602,
+            -0.20888140575890168,
+            0.043474192236935105,
+            0.012952464578791355,
+            0.012176656946196962,
+            0.0077118808248676845,
+            0.0017269574866172262,
+            0.00027267202972252577,
+            -0.0010840226085623416,
+            0.00014405031477023836
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.10570103208194,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2932.581825191002,
+          "temperature_target_abs_error_c": 17.418174808998174,
+          "min_radius_mm": 0.00343053460176677,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.054458337565265,
+          "radiation_ratio": 0.23781841404667534,
+          "life_ratio": 0.0015503290918397012,
+          "j_nonuniformity": 530728.3061531236,
+          "anchor_reaches_target": true
+        },
+        "max_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.003425,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685072835855878,
+            -0.4682510489712889,
+            -0.8932321832660602,
+            -0.20888140575890168,
+            0.043474192236935105,
+            0.012952464578791355,
+            0.012176656946196962,
+            0.0077118808248676845,
+            0.0017269574866172262,
+            0.00027267202972252577,
+            -0.0010840226085623416,
+            0.00014405031477023836
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.10570103208194,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2932.581825191002,
+          "temperature_target_abs_error_c": 17.418174808998174,
+          "min_radius_mm": 0.00343053460176677,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.054458337565265,
+          "radiation_ratio": 0.23781841404667534,
+          "life_ratio": 0.0015503290918397012,
+          "j_nonuniformity": 530728.3061531236,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 20,
+          "radius_floor_mm": 0.003425,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685072835855878,
+            -0.4682510489712889,
+            -0.8932321832660602,
+            -0.20888140575890168,
+            0.043474192236935105,
+            0.012952464578791355,
+            0.012176656946196962,
+            0.0077118808248676845,
+            0.0017269574866172262,
+            0.00027267202972252577,
+            -0.0010840226085623416,
+            0.00014405031477023836
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.10570103208194,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2932.581825191002,
+          "temperature_target_abs_error_c": 17.418174808998174,
+          "min_radius_mm": 0.00343053460176677,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.054458337565265,
+          "radiation_ratio": 0.23781841404667534,
+          "life_ratio": 0.0015503290918397012,
+          "j_nonuniformity": 530728.3061531236,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.003425,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0685072835855878,
+            -0.4682510489712889,
+            -0.8932321832660602,
+            -0.20888140575890168,
+            0.043474192236935105,
+            0.012952464578791355,
+            0.012176656946196962,
+            0.0077118808248676845,
+            0.0017269574866172262,
+            0.00027267202972252577,
+            -0.0010840226085623416,
+            0.00014405031477023836
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 101.10570103208194,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2932.581825191002,
+          "temperature_target_abs_error_c": 17.418174808998174,
+          "min_radius_mm": 0.00343053460176677,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 55.054458337565265,
+          "radiation_ratio": 0.23781841404667534,
+          "life_ratio": 0.0015503290918397012,
+          "j_nonuniformity": 530728.3061531236,
+          "anchor_reaches_target": true
+        }
+      }
+    },
+    {
+      "order": 20,
+      "radius_floor_mm": 0.00345,
+      "estimate_candidates": 3743,
+      "full_evaluated_rows": 112,
+      "counts": {
+        "within_voltage_tolerance": 2,
+        "within_voltage_and_temperature_tolerance": 2
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 75.53391044065413,
+          "max": 100.0,
+          "mean": 83.59238635040391
+        },
+        "raw_estimated_voltage_v": {
+          "min": 75.53391044065413,
+          "max": 100.49611064226085,
+          "mean": 83.5968159097098
+        },
+        "min_radius_mm": {
+          "min": 0.0034535227668706704,
+          "max": 0.004066968702300172,
+          "mean": 0.003497063835401615
+        },
+        "near_floor_length_mm": {
+          "min": 1.2765957446808511,
+          "max": 3.1914893617021276,
+          "mean": 2.3024316109422496
+        },
+        "local_minima_count": {
+          "min": 3.0,
+          "max": 6.0,
+          "mean": 4.589285714285714
+        },
+        "resistance_ohm": {
+          "min": 22.381694290696338,
+          "max": 54.4836050697009,
+          "mean": 37.86355225320146
+        },
+        "radiation_ratio": {
+          "min": 0.23983357796734764,
+          "max": 0.5443073601532946,
+          "mean": 0.24965490543769114
+        },
+        "j_nonuniformity": {
+          "min": 350806.12230132456,
+          "max": 523901.9043126197,
+          "mean": 491238.58841798257
+        }
+      },
+      "best_by": {
+        "max_raw_estimated_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.00345,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0684916140075695,
+            -0.46824750182576896,
+            -0.8932254167579146,
+            -0.20887982341809486,
+            0.043473862906575754,
+            0.012952366459893803,
+            0.012176564704280517,
+            0.0077118224050017215,
+            0.0017269444043838276,
+            0.00027266996414814903,
+            -0.0010840143967581228,
+            0.00014404922354485872
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.49611064226085,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2939.7415701834025,
+          "temperature_target_abs_error_c": 10.258429816597527,
+          "min_radius_mm": 0.003455574862097591,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 54.4836050697009,
+          "radiation_ratio": 0.24057212502264028,
+          "life_ratio": 0.0014545974492722875,
+          "j_nonuniformity": 523066.9625407798,
+          "anchor_reaches_target": true
+        },
+        "max_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.00345,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0684916140075695,
+            -0.46824750182576896,
+            -0.8932254167579146,
+            -0.20887982341809486,
+            0.043473862906575754,
+            0.012952366459893803,
+            0.012176564704280517,
+            0.0077118224050017215,
+            0.0017269444043838276,
+            0.00027266996414814903,
+            -0.0010840143967581228,
+            0.00014404922354485872
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.49611064226085,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2939.7415701834025,
+          "temperature_target_abs_error_c": 10.258429816597527,
+          "min_radius_mm": 0.003455574862097591,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 54.4836050697009,
+          "radiation_ratio": 0.24057212502264028,
+          "life_ratio": 0.0014545974492722875,
+          "j_nonuniformity": 523066.9625407798,
+          "anchor_reaches_target": true
+        },
+        "best_anchor_within_voltage_and_temperature": {
+          "order": 20,
+          "radius_floor_mm": 0.00345,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0684916140075695,
+            -0.46824750182576896,
+            -0.8932254167579146,
+            -0.20887982341809486,
+            0.043473862906575754,
+            0.012952366459893803,
+            0.012176564704280517,
+            0.0077118224050017215,
+            0.0017269444043838276,
+            0.00027266996414814903,
+            -0.0010840143967581228,
+            0.00014404922354485872
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.49611064226085,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2939.7415701834025,
+          "temperature_target_abs_error_c": 10.258429816597527,
+          "min_radius_mm": 0.003455574862097591,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 54.4836050697009,
+          "radiation_ratio": 0.24057212502264028,
+          "life_ratio": 0.0014545974492722875,
+          "j_nonuniformity": 523066.9625407798,
+          "anchor_reaches_target": true
+        },
+        "closest_applied_voltage": {
+          "order": 20,
+          "radius_floor_mm": 0.00345,
+          "stage": "focused_inherited_direct",
+          "scaled_coefficients_mm": [
+            2.0684916140075695,
+            -0.46824750182576896,
+            -0.8932254167579146,
+            -0.20887982341809486,
+            0.043473862906575754,
+            0.012952366459893803,
+            0.012176564704280517,
+            0.0077118224050017215,
+            0.0017269444043838276,
+            0.00027266996414814903,
+            -0.0010840143967581228,
+            0.00014404922354485872
+          ],
+          "applied_voltage_v": 100.0,
+          "raw_estimated_voltage_v": 100.49611064226085,
+          "voltage_error_v": 0.0,
+          "max_temp_c": 2939.7415701834025,
+          "temperature_target_abs_error_c": 10.258429816597527,
+          "min_radius_mm": 0.003455574862097591,
+          "near_floor_length_mm": 3.1914893617021276,
+          "local_minima_count": 4,
+          "resistance_ohm": 54.4836050697009,
+          "radiation_ratio": 0.24057212502264028,
+          "life_ratio": 0.0014545974492722875,
+          "j_nonuniformity": 523066.9625407798,
+          "anchor_reaches_target": true
+        }
+      }
+    }
+  ],
+  "output_files": {
+    "summary_json": "codex coding\\outputs_v1_8\\fourier_radius_frontier_final_order_check_summary.json",
+    "summary_table_csv": "codex coding\\outputs_v1_8\\fourier_radius_frontier_final_order_check_summary_table.csv",
+    "candidate_csv": "codex coding\\outputs_v1_8\\fourier_radius_frontier_final_order_check_candidates.csv",
+    "global_best_radii_csv": "codex coding\\outputs_v1_8\\fourier_radius_frontier_final_order_check_global_best_radii.csv",
+    "global_best_profile_png": "codex coding\\outputs_v1_8\\fourier_radius_frontier_final_order_check_global_best_profile.png"
+  }
+}

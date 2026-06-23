@@ -1,0 +1,1261 @@
+{
+  "purpose": "high_order_pure_fourier_finite_radius_voltage_anchor_search",
+  "interpretation": "Keep the geometry family as pure Fourier. Random direction plus local mutation search for higher orders under finite minimum radius constraints.",
+  "scan_config": {
+    "orders": [
+      8,
+      10,
+      12
+    ],
+    "min_radius_ladder_mm": [
+      0.005,
+      0.01
+    ],
+    "random_samples_per_combo": 7000,
+    "local_seed_count": 48,
+    "mutations_per_seed": 36,
+    "full_eval_limit_per_combo": 220,
+    "target_high_voltage_keep": 80,
+    "rng_seed": 20260501,
+    "target_voltage_v": 100.0,
+    "voltage_tolerance_v": 2.0,
+    "target_max_temp_c": 2950.0,
+    "temperature_abs_tolerance_c": 45.0,
+    "coeff_max_mm": 2.2
+  },
+  "counts": {
+    "combos": 6,
+    "candidate_rows": 1320,
+    "combos_with_voltage_and_temperature_anchor": 0
+  },
+  "global_best_by_closest_voltage": {
+    "combo_index": 2,
+    "scan_index": 0,
+    "order": 10,
+    "min_radius_constraint_mm": 0.005,
+    "stage": "random_local_full_eval",
+    "requested_coefficients_mm": [
+      0.23119677628235447,
+      0.9765267828967485,
+      -0.6595030250631372,
+      -0.680601077264561,
+      0.7963617509888442,
+      -0.89966347054475,
+      0.8011317729402352,
+      1.2352102783838614,
+      0.1026332706570776,
+      0.9613757434087227
+    ],
+    "scaled_coefficients_mm": [
+      0.151754434405119,
+      0.6409789617436673,
+      -0.4328888584272183,
+      -0.44673733430287915,
+      0.5227210735654447,
+      -0.5905269239599045,
+      0.5258520514059372,
+      0.8107753065665866,
+      0.06736708958558707,
+      0.6310340245125919
+    ],
+    "fourier_b_mm": 2.2046055136238327,
+    "applied_voltage_v": 54.26699539595472,
+    "raw_estimated_voltage_v": 54.26699539595472,
+    "safe_estimated_voltage_v": 54.26699539595472,
+    "voltage_error_v": 45.73300460404528,
+    "max_temp_c": 2944.855804211829,
+    "temperature_target_abs_error_c": 5.144195788171146,
+    "min_radius_mm": 0.005033428470940801,
+    "max_radius_mm": 4.514924233017681,
+    "near_min_length_mm": 1.2765957446808511,
+    "resistance_ohm": 6.320778665221015,
+    "resistance_gain_initial": 8041.909095848905,
+    "joule_power_w": 465.90886111997696,
+    "net_radiation_w": 398.20373504089525,
+    "radiation_ratio": 0.872919911209144,
+    "lifecycle_radiation_ratio": 1.0534468735660831,
+    "life_ratio": 0.002019295927164773,
+    "effective_area_ratio": 1.9061085737497376,
+    "hot_effective_area_ratio": 0.0002186410043882145,
+    "cold_effective_area_growth_ratio": 1.9058899327453493,
+    "shape_change_l2_mm": 1.2289415931131706,
+    "surface_temp_sigma_c": 138.09574100118996,
+    "tg_ratio_initial": 18.02882234547542,
+    "j_nonuniformity": 246137.15149322068,
+    "final_gate_passed": false
+  },
+  "combo_summaries": [
+    {
+      "combo_index": 0,
+      "order": 8,
+      "min_radius_constraint_mm": 0.005,
+      "estimate_candidates": 8759,
+      "full_evaluated_rows": 220,
+      "counts": {
+        "within_voltage_tolerance": 0,
+        "within_voltage_and_temperature_tolerance": 0,
+        "final_gate_passed": 0
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 31.030404496839584,
+          "max": 49.410119095261095,
+          "mean": 40.90573680055236
+        },
+        "raw_estimated_voltage_v": {
+          "min": 31.030404496839584,
+          "max": 49.410119095261095,
+          "mean": 40.90573680055236
+        },
+        "safe_estimated_voltage_v": {
+          "min": 31.030404496839584,
+          "max": 49.410119095261095,
+          "mean": 40.90573680055236
+        },
+        "min_radius_mm": {
+          "min": 0.005,
+          "max": 0.005108327946988445,
+          "mean": 0.00505230616312254
+        },
+        "near_min_length_mm": {
+          "min": 0.6382978723404256,
+          "max": 1.2765957446808511,
+          "mean": 0.728239845261122
+        },
+        "resistance_ohm": {
+          "min": 3.5679680463568815,
+          "max": 12.855780379532492,
+          "mean": 4.571740471695318
+        },
+        "net_radiation_w": {
+          "min": 124.70991968833553,
+          "max": 415.4641274692525,
+          "mean": 326.88891884236244
+        },
+        "radiation_ratio": {
+          "min": 0.27338209675522335,
+          "max": 0.9107571761570713,
+          "mean": 0.7165875678735737
+        },
+        "hot_effective_area_ratio": {
+          "min": 3.686879658152335e-05,
+          "max": 0.0002750634608700119,
+          "mean": 5.478631507387097e-05
+        },
+        "life_ratio": {
+          "min": 0.0019868478257498937,
+          "max": 0.003502656641563007,
+          "mean": 0.0020690579899902777
+        },
+        "j_nonuniformity": {
+          "min": 202022.16795273023,
+          "max": 249999.00000000003,
+          "mean": 243196.10141258952
+        },
+        "tg_ratio_initial": {
+          "min": 5.820820684843018,
+          "max": 19.52746752214193,
+          "mean": 17.190185271145427
+        }
+      },
+      "best_by": {
+        "closest_applied_voltage": {
+          "combo_index": 0,
+          "scan_index": 0,
+          "order": 8,
+          "min_radius_constraint_mm": 0.005,
+          "stage": "random_local_full_eval",
+          "requested_coefficients_mm": [
+            1.8048230106240628,
+            -1.0505262147260095,
+            -1.4379541301826788,
+            1.1552725352541384,
+            -1.3083263594140067,
+            0.206015165882672,
+            1.566133973352489,
+            0.3651410995035289
+          ],
+          "scaled_coefficients_mm": [
+            0.8163257511719073,
+            -0.47515551182243804,
+            -0.6503900817766267,
+            0.5225325223571452,
+            -0.5917591319701486,
+            0.09318115075661984,
+            0.7083661304776635,
+            0.16515418995732317
+          ],
+          "fourier_b_mm": 2.2387353498983864,
+          "applied_voltage_v": 49.410119095261095,
+          "raw_estimated_voltage_v": 49.410119095261095,
+          "safe_estimated_voltage_v": 49.410119095261095,
+          "voltage_error_v": 50.589880904738905,
+          "max_temp_c": 2944.785438885717,
+          "temperature_target_abs_error_c": 5.2145611142827875,
+          "min_radius_mm": 0.00501909033482649,
+          "max_radius_mm": 3.908970728395997,
+          "near_min_length_mm": 1.2765957446808511,
+          "resistance_ohm": 8.215283136171749,
+          "resistance_gain_initial": 10452.281859080664,
+          "joule_power_w": 297.17294322561077,
+          "net_radiation_w": 248.8776673987172,
+          "radiation_ratio": 0.5455756744856138,
+          "lifecycle_radiation_ratio": 0.6596364726598317,
+          "life_ratio": 0.002014066454594129,
+          "effective_area_ratio": 1.3421045716837916,
+          "hot_effective_area_ratio": 7.323154122120674e-05,
+          "cold_effective_area_growth_ratio": 1.3420313401425703,
+          "shape_change_l2_mm": 1.134221388438058,
+          "surface_temp_sigma_c": 165.07301073418537,
+          "tg_ratio_initial": 17.45360798819013,
+          "j_nonuniformity": 248005.76657505095,
+          "final_gate_passed": false
+        },
+        "max_applied_voltage": {
+          "combo_index": 0,
+          "scan_index": 0,
+          "order": 8,
+          "min_radius_constraint_mm": 0.005,
+          "stage": "random_local_full_eval",
+          "requested_coefficients_mm": [
+            1.8048230106240628,
+            -1.0505262147260095,
+            -1.4379541301826788,
+            1.1552725352541384,
+            -1.3083263594140067,
+            0.206015165882672,
+            1.566133973352489,
+            0.3651410995035289
+          ],
+          "scaled_coefficients_mm": [
+            0.8163257511719073,
+            -0.47515551182243804,
+            -0.6503900817766267,
+            0.5225325223571452,
+            -0.5917591319701486,
+            0.09318115075661984,
+            0.7083661304776635,
+            0.16515418995732317
+          ],
+          "fourier_b_mm": 2.2387353498983864,
+          "applied_voltage_v": 49.410119095261095,
+          "raw_estimated_voltage_v": 49.410119095261095,
+          "safe_estimated_voltage_v": 49.410119095261095,
+          "voltage_error_v": 50.589880904738905,
+          "max_temp_c": 2944.785438885717,
+          "temperature_target_abs_error_c": 5.2145611142827875,
+          "min_radius_mm": 0.00501909033482649,
+          "max_radius_mm": 3.908970728395997,
+          "near_min_length_mm": 1.2765957446808511,
+          "resistance_ohm": 8.215283136171749,
+          "resistance_gain_initial": 10452.281859080664,
+          "joule_power_w": 297.17294322561077,
+          "net_radiation_w": 248.8776673987172,
+          "radiation_ratio": 0.5455756744856138,
+          "lifecycle_radiation_ratio": 0.6596364726598317,
+          "life_ratio": 0.002014066454594129,
+          "effective_area_ratio": 1.3421045716837916,
+          "hot_effective_area_ratio": 7.323154122120674e-05,
+          "cold_effective_area_growth_ratio": 1.3420313401425703,
+          "shape_change_l2_mm": 1.134221388438058,
+          "surface_temp_sigma_c": 165.07301073418537,
+          "tg_ratio_initial": 17.45360798819013,
+          "j_nonuniformity": 248005.76657505095,
+          "final_gate_passed": false
+        },
+        "best_radiation_within_voltage_and_temperature_tolerance": null,
+        "best_radiation_within_voltage_tolerance": null
+      },
+      "best_files": {
+        "radii_csv": "codex coding\\outputs_v1_8\\fourier_high_order_best_order8_rmin0p005_radii.csv",
+        "profile_png": "codex coding\\outputs_v1_8\\fourier_high_order_best_order8_rmin0p005_profile.png"
+      }
+    },
+    {
+      "combo_index": 1,
+      "order": 8,
+      "min_radius_constraint_mm": 0.01,
+      "estimate_candidates": 8759,
+      "full_evaluated_rows": 220,
+      "counts": {
+        "within_voltage_tolerance": 0,
+        "within_voltage_and_temperature_tolerance": 0,
+        "final_gate_passed": 0
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 17.019377654656928,
+          "max": 27.74815193465845,
+          "mean": 22.00987555193023
+        },
+        "raw_estimated_voltage_v": {
+          "min": 17.019377654656928,
+          "max": 27.74815193465845,
+          "mean": 22.00987555193023
+        },
+        "safe_estimated_voltage_v": {
+          "min": 17.019377654656928,
+          "max": 27.74815193465845,
+          "mean": 22.00987555193023
+        },
+        "min_radius_mm": {
+          "min": 0.01,
+          "max": 0.010252107070597326,
+          "mean": 0.010097831156145596
+        },
+        "near_min_length_mm": {
+          "min": 0.6382978723404256,
+          "max": 1.9148936170212767,
+          "mean": 0.786266924564797
+        },
+        "resistance_ohm": {
+          "min": 0.8687569886076771,
+          "max": 2.645476012384526,
+          "mean": 1.2884827339984424
+        },
+        "net_radiation_w": {
+          "min": 138.57464284421374,
+          "max": 499.7174054831459,
+          "mean": 343.5147859845665
+        },
+        "radiation_ratio": {
+          "min": 0.3037755658293535,
+          "max": 1.0954524903670548,
+          "mean": 0.7530338620502403
+        },
+        "hot_effective_area_ratio": {
+          "min": 7.753526542203088e-05,
+          "max": 0.0009839546968385578,
+          "mean": 0.0001475046940066375
+        },
+        "life_ratio": {
+          "min": 0.003968110897352628,
+          "max": 0.006360754580895629,
+          "mean": 0.00417244571269221
+        },
+        "j_nonuniformity": {
+          "min": 46238.23764864178,
+          "max": 62499.00000000001,
+          "mean": 60523.14061305994
+        },
+        "tg_ratio_initial": {
+          "min": 4.848503071457457,
+          "max": 17.707727195964516,
+          "mean": 15.243691055478886
+        }
+      },
+      "best_by": {
+        "closest_applied_voltage": {
+          "combo_index": 1,
+          "scan_index": 0,
+          "order": 8,
+          "min_radius_constraint_mm": 0.01,
+          "stage": "random_local_full_eval",
+          "requested_coefficients_mm": [
+            1.3876554771778198,
+            -2.032891798358189,
+            -1.83592583973414,
+            -0.04668824146360257,
+            -0.5464627848022287,
+            0.49132799705499286,
+            2.039362322057611,
+            -2.2
+          ],
+          "scaled_coefficients_mm": [
+            0.5279212459577305,
+            -0.7733956942029795,
+            -0.6984617383340891,
+            -0.017762128287900664,
+            -0.20789693044634272,
+            0.1869213883742338,
+            0.7758573476822314,
+            -0.8369705306601671
+          ],
+          "fourier_b_mm": 2.208433713389413,
+          "applied_voltage_v": 27.74815193465845,
+          "raw_estimated_voltage_v": 27.74815193465845,
+          "safe_estimated_voltage_v": 27.74815193465845,
+          "voltage_error_v": 72.25184806534155,
+          "max_temp_c": 2945.1792894313326,
+          "temperature_target_abs_error_c": 4.820710568667437,
+          "min_radius_mm": 0.010126676292591936,
+          "max_radius_mm": 4.5203723683113255,
+          "near_min_length_mm": 1.2765957446808511,
+          "resistance_ohm": 1.8983706129900033,
+          "resistance_gain_initial": 2415.2916449832296,
+          "joule_power_w": 405.58989404928377,
+          "net_radiation_w": 352.06939712030294,
+          "radiation_ratio": 0.7717868011512984,
+          "lifecycle_radiation_ratio": 0.8808489052742956,
+          "life_ratio": 0.0042276835537349965,
+          "effective_area_ratio": 1.5940710047296525,
+          "hot_effective_area_ratio": 0.0001761448506004012,
+          "cold_effective_area_growth_ratio": 1.593894859879052,
+          "shape_change_l2_mm": 1.2177263741610043,
+          "surface_temp_sigma_c": 134.89713629445677,
+          "tg_ratio_initial": 16.62741026311471,
+          "j_nonuniformity": 60464.5813518197,
+          "final_gate_passed": false
+        },
+        "max_applied_voltage": {
+          "combo_index": 1,
+          "scan_index": 0,
+          "order": 8,
+          "min_radius_constraint_mm": 0.01,
+          "stage": "random_local_full_eval",
+          "requested_coefficients_mm": [
+            1.3876554771778198,
+            -2.032891798358189,
+            -1.83592583973414,
+            -0.04668824146360257,
+            -0.5464627848022287,
+            0.49132799705499286,
+            2.039362322057611,
+            -2.2
+          ],
+          "scaled_coefficients_mm": [
+            0.5279212459577305,
+            -0.7733956942029795,
+            -0.6984617383340891,
+            -0.017762128287900664,
+            -0.20789693044634272,
+            0.1869213883742338,
+            0.7758573476822314,
+            -0.8369705306601671
+          ],
+          "fourier_b_mm": 2.208433713389413,
+          "applied_voltage_v": 27.74815193465845,
+          "raw_estimated_voltage_v": 27.74815193465845,
+          "safe_estimated_voltage_v": 27.74815193465845,
+          "voltage_error_v": 72.25184806534155,
+          "max_temp_c": 2945.1792894313326,
+          "temperature_target_abs_error_c": 4.820710568667437,
+          "min_radius_mm": 0.010126676292591936,
+          "max_radius_mm": 4.5203723683113255,
+          "near_min_length_mm": 1.2765957446808511,
+          "resistance_ohm": 1.8983706129900033,
+          "resistance_gain_initial": 2415.2916449832296,
+          "joule_power_w": 405.58989404928377,
+          "net_radiation_w": 352.06939712030294,
+          "radiation_ratio": 0.7717868011512984,
+          "lifecycle_radiation_ratio": 0.8808489052742956,
+          "life_ratio": 0.0042276835537349965,
+          "effective_area_ratio": 1.5940710047296525,
+          "hot_effective_area_ratio": 0.0001761448506004012,
+          "cold_effective_area_growth_ratio": 1.593894859879052,
+          "shape_change_l2_mm": 1.2177263741610043,
+          "surface_temp_sigma_c": 134.89713629445677,
+          "tg_ratio_initial": 16.62741026311471,
+          "j_nonuniformity": 60464.5813518197,
+          "final_gate_passed": false
+        },
+        "best_radiation_within_voltage_and_temperature_tolerance": null,
+        "best_radiation_within_voltage_tolerance": null
+      },
+      "best_files": {
+        "radii_csv": "codex coding\\outputs_v1_8\\fourier_high_order_best_order8_rmin0p01_radii.csv",
+        "profile_png": "codex coding\\outputs_v1_8\\fourier_high_order_best_order8_rmin0p01_profile.png"
+      }
+    },
+    {
+      "combo_index": 2,
+      "order": 10,
+      "min_radius_constraint_mm": 0.005,
+      "estimate_candidates": 8756,
+      "full_evaluated_rows": 220,
+      "counts": {
+        "within_voltage_tolerance": 0,
+        "within_voltage_and_temperature_tolerance": 0,
+        "final_gate_passed": 0
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 27.87526744076786,
+          "max": 54.26699539595472,
+          "mean": 43.68476621445949
+        },
+        "raw_estimated_voltage_v": {
+          "min": 27.87526744076786,
+          "max": 54.26699539595472,
+          "mean": 43.68476621445949
+        },
+        "safe_estimated_voltage_v": {
+          "min": 27.87526744076786,
+          "max": 54.26699539595472,
+          "mean": 43.68476621445949
+        },
+        "min_radius_mm": {
+          "min": 0.005,
+          "max": 0.0051930751788490225,
+          "mean": 0.005080917807234083
+        },
+        "near_min_length_mm": {
+          "min": 0.6382978723404256,
+          "max": 1.2765957446808511,
+          "mean": 0.6934235976789169
+        },
+        "resistance_ohm": {
+          "min": 3.9647417243302905,
+          "max": 7.8740317090264895,
+          "mean": 4.317040219203188
+        },
+        "net_radiation_w": {
+          "min": 133.9686316641134,
+          "max": 541.9595231542828,
+          "mean": 397.367826465478
+        },
+        "radiation_ratio": {
+          "min": 0.2936785262575157,
+          "max": 1.188053293327851,
+          "mean": 0.8710874792773912
+        },
+        "hot_effective_area_ratio": {
+          "min": 3.786668642779057e-05,
+          "max": 0.00029175381512309284,
+          "mean": 5.7540210698494975e-05
+        },
+        "life_ratio": {
+          "min": 0.0019850355982615592,
+          "max": 0.0038130628454459193,
+          "mean": 0.002066583553338239
+        },
+        "j_nonuniformity": {
+          "min": 204063.58284870826,
+          "max": 249999.0,
+          "mean": 240018.03609704078
+        },
+        "tg_ratio_initial": {
+          "min": 10.104764979186864,
+          "max": 19.790734866071528,
+          "mean": 18.29950141902762
+        }
+      },
+      "best_by": {
+        "closest_applied_voltage": {
+          "combo_index": 2,
+          "scan_index": 0,
+          "order": 10,
+          "min_radius_constraint_mm": 0.005,
+          "stage": "random_local_full_eval",
+          "requested_coefficients_mm": [
+            0.23119677628235447,
+            0.9765267828967485,
+            -0.6595030250631372,
+            -0.680601077264561,
+            0.7963617509888442,
+            -0.89966347054475,
+            0.8011317729402352,
+            1.2352102783838614,
+            0.1026332706570776,
+            0.9613757434087227
+          ],
+          "scaled_coefficients_mm": [
+            0.151754434405119,
+            0.6409789617436673,
+            -0.4328888584272183,
+            -0.44673733430287915,
+            0.5227210735654447,
+            -0.5905269239599045,
+            0.5258520514059372,
+            0.8107753065665866,
+            0.06736708958558707,
+            0.6310340245125919
+          ],
+          "fourier_b_mm": 2.2046055136238327,
+          "applied_voltage_v": 54.26699539595472,
+          "raw_estimated_voltage_v": 54.26699539595472,
+          "safe_estimated_voltage_v": 54.26699539595472,
+          "voltage_error_v": 45.73300460404528,
+          "max_temp_c": 2944.855804211829,
+          "temperature_target_abs_error_c": 5.144195788171146,
+          "min_radius_mm": 0.005033428470940801,
+          "max_radius_mm": 4.514924233017681,
+          "near_min_length_mm": 1.2765957446808511,
+          "resistance_ohm": 6.320778665221015,
+          "resistance_gain_initial": 8041.909095848905,
+          "joule_power_w": 465.90886111997696,
+          "net_radiation_w": 398.20373504089525,
+          "radiation_ratio": 0.872919911209144,
+          "lifecycle_radiation_ratio": 1.0534468735660831,
+          "life_ratio": 0.002019295927164773,
+          "effective_area_ratio": 1.9061085737497376,
+          "hot_effective_area_ratio": 0.0002186410043882145,
+          "cold_effective_area_growth_ratio": 1.9058899327453493,
+          "shape_change_l2_mm": 1.2289415931131706,
+          "surface_temp_sigma_c": 138.09574100118996,
+          "tg_ratio_initial": 18.02882234547542,
+          "j_nonuniformity": 246137.15149322068,
+          "final_gate_passed": false
+        },
+        "max_applied_voltage": {
+          "combo_index": 2,
+          "scan_index": 0,
+          "order": 10,
+          "min_radius_constraint_mm": 0.005,
+          "stage": "random_local_full_eval",
+          "requested_coefficients_mm": [
+            0.23119677628235447,
+            0.9765267828967485,
+            -0.6595030250631372,
+            -0.680601077264561,
+            0.7963617509888442,
+            -0.89966347054475,
+            0.8011317729402352,
+            1.2352102783838614,
+            0.1026332706570776,
+            0.9613757434087227
+          ],
+          "scaled_coefficients_mm": [
+            0.151754434405119,
+            0.6409789617436673,
+            -0.4328888584272183,
+            -0.44673733430287915,
+            0.5227210735654447,
+            -0.5905269239599045,
+            0.5258520514059372,
+            0.8107753065665866,
+            0.06736708958558707,
+            0.6310340245125919
+          ],
+          "fourier_b_mm": 2.2046055136238327,
+          "applied_voltage_v": 54.26699539595472,
+          "raw_estimated_voltage_v": 54.26699539595472,
+          "safe_estimated_voltage_v": 54.26699539595472,
+          "voltage_error_v": 45.73300460404528,
+          "max_temp_c": 2944.855804211829,
+          "temperature_target_abs_error_c": 5.144195788171146,
+          "min_radius_mm": 0.005033428470940801,
+          "max_radius_mm": 4.514924233017681,
+          "near_min_length_mm": 1.2765957446808511,
+          "resistance_ohm": 6.320778665221015,
+          "resistance_gain_initial": 8041.909095848905,
+          "joule_power_w": 465.90886111997696,
+          "net_radiation_w": 398.20373504089525,
+          "radiation_ratio": 0.872919911209144,
+          "lifecycle_radiation_ratio": 1.0534468735660831,
+          "life_ratio": 0.002019295927164773,
+          "effective_area_ratio": 1.9061085737497376,
+          "hot_effective_area_ratio": 0.0002186410043882145,
+          "cold_effective_area_growth_ratio": 1.9058899327453493,
+          "shape_change_l2_mm": 1.2289415931131706,
+          "surface_temp_sigma_c": 138.09574100118996,
+          "tg_ratio_initial": 18.02882234547542,
+          "j_nonuniformity": 246137.15149322068,
+          "final_gate_passed": false
+        },
+        "best_radiation_within_voltage_and_temperature_tolerance": null,
+        "best_radiation_within_voltage_tolerance": null
+      },
+      "best_files": {
+        "radii_csv": "codex coding\\outputs_v1_8\\fourier_high_order_best_order10_rmin0p005_radii.csv",
+        "profile_png": "codex coding\\outputs_v1_8\\fourier_high_order_best_order10_rmin0p005_profile.png"
+      }
+    },
+    {
+      "combo_index": 3,
+      "order": 10,
+      "min_radius_constraint_mm": 0.01,
+      "estimate_candidates": 8756,
+      "full_evaluated_rows": 220,
+      "counts": {
+        "within_voltage_tolerance": 0,
+        "within_voltage_and_temperature_tolerance": 0,
+        "final_gate_passed": 0
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 16.35025765539283,
+          "max": 27.666893640962044,
+          "mean": 22.650960819466132
+        },
+        "raw_estimated_voltage_v": {
+          "min": 16.35025765539283,
+          "max": 27.666893640962044,
+          "mean": 22.650960819466132
+        },
+        "safe_estimated_voltage_v": {
+          "min": 16.35025765539283,
+          "max": 27.666893640962044,
+          "mean": 22.650960819466132
+        },
+        "min_radius_mm": {
+          "min": 0.01,
+          "max": 0.010309817845645674,
+          "mean": 0.01013596772423195
+        },
+        "near_min_length_mm": {
+          "min": 0.6382978723404256,
+          "max": 1.2765957446808511,
+          "mean": 0.7311411992263056
+        },
+        "resistance_ohm": {
+          "min": 1.0038716129916865,
+          "max": 2.190588251582025,
+          "mean": 1.1747474776733609
+        },
+        "net_radiation_w": {
+          "min": 151.80073578739194,
+          "max": 526.3033630114792,
+          "mean": 398.95146470313284
+        },
+        "radiation_ratio": {
+          "min": 0.33276906554230146,
+          "max": 1.1537327364894558,
+          "mean": 0.874559042269283
+        },
+        "hot_effective_area_ratio": {
+          "min": 7.833154800845594e-05,
+          "max": 0.0005879124335145303,
+          "mean": 0.00013687575713000597
+        },
+        "life_ratio": {
+          "min": 0.003969944580287945,
+          "max": 0.006830283210921058,
+          "mean": 0.004165330214139764
+        },
+        "j_nonuniformity": {
+          "min": 51643.10525775276,
+          "max": 62498.99999999999,
+          "mean": 60293.48764852816
+        },
+        "tg_ratio_initial": {
+          "min": 7.014031354334709,
+          "max": 23.971700668238935,
+          "mean": 16.102374328023608
+        }
+      },
+      "best_by": {
+        "closest_applied_voltage": {
+          "combo_index": 3,
+          "scan_index": 0,
+          "order": 10,
+          "min_radius_constraint_mm": 0.01,
+          "stage": "random_local_full_eval",
+          "requested_coefficients_mm": [
+            0.3451599903676013,
+            -1.8195647296732294,
+            2.090356856794689,
+            -0.27557557585522763,
+            -2.2,
+            1.0216308144448623,
+            1.1349394770370773,
+            1.8496114635472027,
+            0.8812349551197746,
+            0.5744259995377786
+          ],
+          "scaled_coefficients_mm": [
+            0.16564833368988413,
+            -0.873241030022774,
+            1.0031989216840766,
+            -0.13225355261318714,
+            -1.0558185893145517,
+            0.4902985478670232,
+            0.5446773625466736,
+            0.8876609846465595,
+            0.4229201123496512,
+            0.2756771129534449
+          ],
+          "fourier_b_mm": 1.9989361357770108,
+          "applied_voltage_v": 27.666893640962044,
+          "raw_estimated_voltage_v": 27.666893640962044,
+          "safe_estimated_voltage_v": 27.666893640962044,
+          "voltage_error_v": 72.33310635903796,
+          "max_temp_c": 2944.7640417961898,
+          "temperature_target_abs_error_c": 5.235958203810242,
+          "min_radius_mm": 0.010103408813675328,
+          "max_radius_mm": 4.528544693769807,
+          "near_min_length_mm": 1.2765957446808511,
+          "resistance_ohm": 1.5904833136550733,
+          "resistance_gain_initial": 2023.5674913371456,
+          "joule_power_w": 481.2732061810929,
+          "net_radiation_w": 396.7595761159411,
+          "radiation_ratio": 0.8697541069496401,
+          "lifecycle_radiation_ratio": 1.0320031358482926,
+          "life_ratio": 0.004099844897308871,
+          "effective_area_ratio": 1.829877679950703,
+          "hot_effective_area_ratio": 0.0003958236543920893,
+          "cold_effective_area_growth_ratio": 1.8294818562963109,
+          "shape_change_l2_mm": 1.5851028694211873,
+          "surface_temp_sigma_c": 150.49414690142987,
+          "tg_ratio_initial": 14.177809077420571,
+          "j_nonuniformity": 60594.48767999233,
+          "final_gate_passed": false
+        },
+        "max_applied_voltage": {
+          "combo_index": 3,
+          "scan_index": 0,
+          "order": 10,
+          "min_radius_constraint_mm": 0.01,
+          "stage": "random_local_full_eval",
+          "requested_coefficients_mm": [
+            0.3451599903676013,
+            -1.8195647296732294,
+            2.090356856794689,
+            -0.27557557585522763,
+            -2.2,
+            1.0216308144448623,
+            1.1349394770370773,
+            1.8496114635472027,
+            0.8812349551197746,
+            0.5744259995377786
+          ],
+          "scaled_coefficients_mm": [
+            0.16564833368988413,
+            -0.873241030022774,
+            1.0031989216840766,
+            -0.13225355261318714,
+            -1.0558185893145517,
+            0.4902985478670232,
+            0.5446773625466736,
+            0.8876609846465595,
+            0.4229201123496512,
+            0.2756771129534449
+          ],
+          "fourier_b_mm": 1.9989361357770108,
+          "applied_voltage_v": 27.666893640962044,
+          "raw_estimated_voltage_v": 27.666893640962044,
+          "safe_estimated_voltage_v": 27.666893640962044,
+          "voltage_error_v": 72.33310635903796,
+          "max_temp_c": 2944.7640417961898,
+          "temperature_target_abs_error_c": 5.235958203810242,
+          "min_radius_mm": 0.010103408813675328,
+          "max_radius_mm": 4.528544693769807,
+          "near_min_length_mm": 1.2765957446808511,
+          "resistance_ohm": 1.5904833136550733,
+          "resistance_gain_initial": 2023.5674913371456,
+          "joule_power_w": 481.2732061810929,
+          "net_radiation_w": 396.7595761159411,
+          "radiation_ratio": 0.8697541069496401,
+          "lifecycle_radiation_ratio": 1.0320031358482926,
+          "life_ratio": 0.004099844897308871,
+          "effective_area_ratio": 1.829877679950703,
+          "hot_effective_area_ratio": 0.0003958236543920893,
+          "cold_effective_area_growth_ratio": 1.8294818562963109,
+          "shape_change_l2_mm": 1.5851028694211873,
+          "surface_temp_sigma_c": 150.49414690142987,
+          "tg_ratio_initial": 14.177809077420571,
+          "j_nonuniformity": 60594.48767999233,
+          "final_gate_passed": false
+        },
+        "best_radiation_within_voltage_and_temperature_tolerance": null,
+        "best_radiation_within_voltage_tolerance": null
+      },
+      "best_files": {
+        "radii_csv": "codex coding\\outputs_v1_8\\fourier_high_order_best_order10_rmin0p01_radii.csv",
+        "profile_png": "codex coding\\outputs_v1_8\\fourier_high_order_best_order10_rmin0p01_profile.png"
+      }
+    },
+    {
+      "combo_index": 4,
+      "order": 12,
+      "min_radius_constraint_mm": 0.005,
+      "estimate_candidates": 8753,
+      "full_evaluated_rows": 220,
+      "counts": {
+        "within_voltage_tolerance": 0,
+        "within_voltage_and_temperature_tolerance": 0,
+        "final_gate_passed": 0
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 28.530571166423766,
+          "max": 52.37501508342917,
+          "mean": 44.45136834987471
+        },
+        "raw_estimated_voltage_v": {
+          "min": 28.530571166423766,
+          "max": 52.37501508342917,
+          "mean": 44.45136834987471
+        },
+        "safe_estimated_voltage_v": {
+          "min": 28.530571166423766,
+          "max": 52.37501508342917,
+          "mean": 44.45136834987471
+        },
+        "min_radius_mm": {
+          "min": 0.005,
+          "max": 0.005195992229371114,
+          "mean": 0.00509637636084788
+        },
+        "near_min_length_mm": {
+          "min": 0.6382978723404256,
+          "max": 1.2765957446808511,
+          "mean": 0.6702127659574468
+        },
+        "resistance_ohm": {
+          "min": 3.904284779899406,
+          "max": 7.0257758648455795,
+          "mean": 4.199703676356394
+        },
+        "net_radiation_w": {
+          "min": 138.64255718749894,
+          "max": 589.102107628313,
+          "mean": 424.3953096682614
+        },
+        "radiation_ratio": {
+          "min": 0.303924443846543,
+          "max": 1.2913966249744357,
+          "mean": 0.9303356132386593
+        },
+        "hot_effective_area_ratio": {
+          "min": 3.429336404971261e-05,
+          "max": 0.0004674936705985211,
+          "mean": 5.57611833883318e-05
+        },
+        "life_ratio": {
+          "min": 0.001985686729485976,
+          "max": 0.0036618417830655975,
+          "mean": 0.0020772648660872285
+        },
+        "j_nonuniformity": {
+          "min": 200555.93774176275,
+          "max": 249999.0,
+          "mean": 238959.18115447578
+        },
+        "tg_ratio_initial": {
+          "min": 10.616388127024,
+          "max": 30.100917878929675,
+          "mean": 18.09227741414873
+        }
+      },
+      "best_by": {
+        "closest_applied_voltage": {
+          "combo_index": 4,
+          "scan_index": 0,
+          "order": 12,
+          "min_radius_constraint_mm": 0.005,
+          "stage": "random_local_full_eval",
+          "requested_coefficients_mm": [
+            0.5975262866429246,
+            0.8763872989199515,
+            -0.06886104781771267,
+            -0.6545125609800752,
+            -0.6631447612791842,
+            0.10174770432005749,
+            0.46435322241636684,
+            -0.6142699355250002,
+            0.6720424770149562,
+            -2.0663122592413328,
+            -0.397464037864587,
+            -0.5999923002313728
+          ],
+          "scaled_coefficients_mm": [
+            0.433620463158178,
+            0.6359878635610713,
+            -0.04997195958697256,
+            -0.4749749863383454,
+            -0.4812393110642142,
+            0.07383756607667079,
+            0.33697774286121723,
+            -0.44577120689197164,
+            0.4876963184037104,
+            -1.4995077185902703,
+            -0.2884367500480451,
+            -0.43541003121280697
+          ],
+          "fourier_b_mm": 2.045841674840778,
+          "applied_voltage_v": 52.37501508342917,
+          "raw_estimated_voltage_v": 52.37501508342917,
+          "safe_estimated_voltage_v": 52.37501508342917,
+          "voltage_error_v": 47.62498491657083,
+          "max_temp_c": 2945.1886556218533,
+          "temperature_target_abs_error_c": 4.811344378146714,
+          "min_radius_mm": 0.005187085678166303,
+          "max_radius_mm": 4.762508348655243,
+          "near_min_length_mm": 0.6382978723404256,
+          "resistance_ohm": 4.049973374533144,
+          "resistance_gain_initial": 5152.769847457573,
+          "joule_power_w": 677.323515813396,
+          "net_radiation_w": 589.102107628313,
+          "radiation_ratio": 1.2913966249744357,
+          "lifecycle_radiation_ratio": 1.518140534490059,
+          "life_ratio": 0.002066617149910134,
+          "effective_area_ratio": 2.6675775906276376,
+          "hot_effective_area_ratio": 5.151444205048411e-05,
+          "cold_effective_area_growth_ratio": 2.6675260761855872,
+          "shape_change_l2_mm": 1.5528784878964148,
+          "surface_temp_sigma_c": 112.6800080609065,
+          "tg_ratio_initial": 19.7631247410715,
+          "j_nonuniformity": 232290.4228892653,
+          "final_gate_passed": false
+        },
+        "max_applied_voltage": {
+          "combo_index": 4,
+          "scan_index": 0,
+          "order": 12,
+          "min_radius_constraint_mm": 0.005,
+          "stage": "random_local_full_eval",
+          "requested_coefficients_mm": [
+            0.5975262866429246,
+            0.8763872989199515,
+            -0.06886104781771267,
+            -0.6545125609800752,
+            -0.6631447612791842,
+            0.10174770432005749,
+            0.46435322241636684,
+            -0.6142699355250002,
+            0.6720424770149562,
+            -2.0663122592413328,
+            -0.397464037864587,
+            -0.5999923002313728
+          ],
+          "scaled_coefficients_mm": [
+            0.433620463158178,
+            0.6359878635610713,
+            -0.04997195958697256,
+            -0.4749749863383454,
+            -0.4812393110642142,
+            0.07383756607667079,
+            0.33697774286121723,
+            -0.44577120689197164,
+            0.4876963184037104,
+            -1.4995077185902703,
+            -0.2884367500480451,
+            -0.43541003121280697
+          ],
+          "fourier_b_mm": 2.045841674840778,
+          "applied_voltage_v": 52.37501508342917,
+          "raw_estimated_voltage_v": 52.37501508342917,
+          "safe_estimated_voltage_v": 52.37501508342917,
+          "voltage_error_v": 47.62498491657083,
+          "max_temp_c": 2945.1886556218533,
+          "temperature_target_abs_error_c": 4.811344378146714,
+          "min_radius_mm": 0.005187085678166303,
+          "max_radius_mm": 4.762508348655243,
+          "near_min_length_mm": 0.6382978723404256,
+          "resistance_ohm": 4.049973374533144,
+          "resistance_gain_initial": 5152.769847457573,
+          "joule_power_w": 677.323515813396,
+          "net_radiation_w": 589.102107628313,
+          "radiation_ratio": 1.2913966249744357,
+          "lifecycle_radiation_ratio": 1.518140534490059,
+          "life_ratio": 0.002066617149910134,
+          "effective_area_ratio": 2.6675775906276376,
+          "hot_effective_area_ratio": 5.151444205048411e-05,
+          "cold_effective_area_growth_ratio": 2.6675260761855872,
+          "shape_change_l2_mm": 1.5528784878964148,
+          "surface_temp_sigma_c": 112.6800080609065,
+          "tg_ratio_initial": 19.7631247410715,
+          "j_nonuniformity": 232290.4228892653,
+          "final_gate_passed": false
+        },
+        "best_radiation_within_voltage_and_temperature_tolerance": null,
+        "best_radiation_within_voltage_tolerance": null
+      },
+      "best_files": {
+        "radii_csv": "codex coding\\outputs_v1_8\\fourier_high_order_best_order12_rmin0p005_radii.csv",
+        "profile_png": "codex coding\\outputs_v1_8\\fourier_high_order_best_order12_rmin0p005_profile.png"
+      }
+    },
+    {
+      "combo_index": 5,
+      "order": 12,
+      "min_radius_constraint_mm": 0.01,
+      "estimate_candidates": 8753,
+      "full_evaluated_rows": 220,
+      "counts": {
+        "within_voltage_tolerance": 0,
+        "within_voltage_and_temperature_tolerance": 0,
+        "final_gate_passed": 0
+      },
+      "stats": {
+        "applied_voltage_v": {
+          "min": 16.76366968420312,
+          "max": 29.977454046307656,
+          "mean": 23.532751366993942
+        },
+        "raw_estimated_voltage_v": {
+          "min": 16.76366968420312,
+          "max": 29.977454046307656,
+          "mean": 23.532751366993942
+        },
+        "safe_estimated_voltage_v": {
+          "min": 16.76366968420312,
+          "max": 29.977454046307656,
+          "mean": 23.532751366993942
+        },
+        "min_radius_mm": {
+          "min": 0.01,
+          "max": 0.010323046386087808,
+          "mean": 0.01014994238104878
+        },
+        "near_min_length_mm": {
+          "min": 0.6382978723404256,
+          "max": 1.2765957446808511,
+          "mean": 0.7311411992263056
+        },
+        "resistance_ohm": {
+          "min": 1.0156710269319442,
+          "max": 2.5018441690773754,
+          "mean": 1.166896997768779
+        },
+        "net_radiation_w": {
+          "min": 136.61473905538466,
+          "max": 586.3116331943111,
+          "mean": 439.66674564434425
+        },
+        "radiation_ratio": {
+          "min": 0.2994791745834315,
+          "max": 1.2852795033082862,
+          "mean": 0.9638127993200741
+        },
+        "hot_effective_area_ratio": {
+          "min": 8.077744603610774e-05,
+          "max": 0.0009490022196312813,
+          "mean": 0.00014818481772010792
+        },
+        "life_ratio": {
+          "min": 0.003999831939462138,
+          "max": 0.007129222127439968,
+          "mean": 0.004148026494677133
+        },
+        "j_nonuniformity": {
+          "min": 52673.35416167062,
+          "max": 62499.00000000001,
+          "mean": 60191.28305248193
+        },
+        "tg_ratio_initial": {
+          "min": 6.173871124508271,
+          "max": 21.69548369124633,
+          "mean": 16.322186963137273
+        }
+      },
+      "best_by": {
+        "closest_applied_voltage": {
+          "combo_index": 5,
+          "scan_index": 0,
+          "order": 12,
+          "min_radius_constraint_mm": 0.01,
+          "stage": "random_local_full_eval",
+          "requested_coefficients_mm": [
+            0.6308795401852438,
+            -0.440142777127967,
+            0.8569321035268577,
+            -0.19720470877686472,
+            1.5636643629392928,
+            -0.10178461227097267,
+            -0.3007771793653676,
+            1.2277143367245364,
+            0.13074139591504086,
+            -0.48167333831033304,
+            -2.2,
+            0.4000446062636327
+          ],
+          "scaled_coefficients_mm": [
+            0.33371264353940916,
+            -0.23281973868897768,
+            0.453286339762684,
+            -0.10431421609428526,
+            0.8271223505070686,
+            -0.05384040830141119,
+            -0.15910033730507647,
+            0.6494168390676878,
+            0.06915750800545821,
+            -0.25478791561824227,
+            -1.1637210735525327,
+            0.21160924485000676
+          ],
+          "fourier_b_mm": 2.181200438572691,
+          "applied_voltage_v": 29.977454046307656,
+          "raw_estimated_voltage_v": 29.977454046307656,
+          "safe_estimated_voltage_v": 29.977454046307656,
+          "voltage_error_v": 70.02254595369234,
+          "max_temp_c": 2944.7894916702508,
+          "temperature_target_abs_error_c": 5.210508329749246,
+          "min_radius_mm": 0.01022412268213023,
+          "max_radius_mm": 4.615751360023627,
+          "near_min_length_mm": 1.2765957446808511,
+          "resistance_ohm": 1.4816928304477628,
+          "resistance_gain_initial": 1885.1536624744833,
+          "joule_power_w": 606.5007082655038,
+          "net_radiation_w": 539.2440724065764,
+          "radiation_ratio": 1.1821006343822054,
+          "lifecycle_radiation_ratio": 1.3589678031101238,
+          "life_ratio": 0.0042504868215898495,
+          "effective_area_ratio": 2.2112079745482567,
+          "hot_effective_area_ratio": 0.0007176149093617979,
+          "cold_effective_area_growth_ratio": 2.2104903596388947,
+          "shape_change_l2_mm": 1.2652907014418202,
+          "surface_temp_sigma_c": 115.50161087360574,
+          "tg_ratio_initial": 16.35487126274495,
+          "j_nonuniformity": 57829.315745554886,
+          "final_gate_passed": false
+        },
+        "max_applied_voltage": {
+          "combo_index": 5,
+          "scan_index": 0,
+          "order": 12,
+          "min_radius_constraint_mm": 0.01,
+          "stage": "random_local_full_eval",
+          "requested_coefficients_mm": [
+            0.6308795401852438,
+            -0.440142777127967,
+            0.8569321035268577,
+            -0.19720470877686472,
+            1.5636643629392928,
+            -0.10178461227097267,
+            -0.3007771793653676,
+            1.2277143367245364,
+            0.13074139591504086,
+            -0.48167333831033304,
+            -2.2,
+            0.4000446062636327
+          ],
+          "scaled_coefficients_mm": [
+            0.33371264353940916,
+            -0.23281973868897768,
+            0.453286339762684,
+            -0.10431421609428526,
+            0.8271223505070686,
+            -0.05384040830141119,
+            -0.15910033730507647,
+            0.6494168390676878,
+            0.06915750800545821,
+            -0.25478791561824227,
+            -1.1637210735525327,
+            0.21160924485000676
+          ],
+          "fourier_b_mm": 2.181200438572691,
+          "applied_voltage_v": 29.977454046307656,
+          "raw_estimated_voltage_v": 29.977454046307656,
+          "safe_estimated_voltage_v": 29.977454046307656,
+          "voltage_error_v": 70.02254595369234,
+          "max_temp_c": 2944.7894916702508,
+          "temperature_target_abs_error_c": 5.210508329749246,
+          "min_radius_mm": 0.01022412268213023,
+          "max_radius_mm": 4.615751360023627,
+          "near_min_length_mm": 1.2765957446808511,
+          "resistance_ohm": 1.4816928304477628,
+          "resistance_gain_initial": 1885.1536624744833,
+          "joule_power_w": 606.5007082655038,
+          "net_radiation_w": 539.2440724065764,
+          "radiation_ratio": 1.1821006343822054,
+          "lifecycle_radiation_ratio": 1.3589678031101238,
+          "life_ratio": 0.0042504868215898495,
+          "effective_area_ratio": 2.2112079745482567,
+          "hot_effective_area_ratio": 0.0007176149093617979,
+          "cold_effective_area_growth_ratio": 2.2104903596388947,
+          "shape_change_l2_mm": 1.2652907014418202,
+          "surface_temp_sigma_c": 115.50161087360574,
+          "tg_ratio_initial": 16.35487126274495,
+          "j_nonuniformity": 57829.315745554886,
+          "final_gate_passed": false
+        },
+        "best_radiation_within_voltage_and_temperature_tolerance": null,
+        "best_radiation_within_voltage_tolerance": null
+      },
+      "best_files": {
+        "radii_csv": "codex coding\\outputs_v1_8\\fourier_high_order_best_order12_rmin0p01_radii.csv",
+        "profile_png": "codex coding\\outputs_v1_8\\fourier_high_order_best_order12_rmin0p01_profile.png"
+      }
+    }
+  ],
+  "output_files": {
+    "summary_json": "codex coding\\outputs_v1_8\\fourier_high_order_radius_search_summary.json",
+    "summary_table_csv": "codex coding\\outputs_v1_8\\fourier_high_order_radius_search_summary_table.csv",
+    "candidate_csv": "codex coding\\outputs_v1_8\\fourier_high_order_radius_search_candidates.csv",
+    "global_best_radii_csv": "codex coding\\outputs_v1_8\\fourier_high_order_radius_search_global_best_radii.csv",
+    "global_best_profile_png": "codex coding\\outputs_v1_8\\fourier_high_order_radius_search_global_best_profile.png",
+    "global_best_svg_current_dir": "fourier_high_order_radius_search_global_best.svg"
+  }
+}
